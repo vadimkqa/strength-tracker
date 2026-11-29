@@ -15,7 +15,10 @@ export interface SavedProgram {
   rotation?: Rotation;
   notes?: string;
   review?: string;
-  position?: Pick<Data, 'week' | 'rotationWeek' | 'carouselWorkout' | 'difficultyOverride'>;
+  position?: Pick<Data, 'week' | 'rotationWeek' | 'carouselWorkout' | 'difficultyOverride'> & {
+    restRestart?: string;
+    restCalendarOverride?: string;
+  };
 }
 const clone = <T>(v: T): T => structuredClone(v);
 /** Raw legacy templates keep their original tuples; this adapter supplies presentation metadata only. */
@@ -179,6 +182,7 @@ export function rememberProgram(data: Data): Data {
       if (data.plan[key]) p.templates[key] = clone(data.plan[key]);
     if (p.program && data.trainingProgram) p.program = clone(data.trainingProgram);
     p.position = {
+      ...p.position,
       week: data.week,
       rotationWeek: data.rotationWeek,
       carouselWorkout: data.carouselWorkout,
@@ -263,6 +267,9 @@ export function assertLibrary(data: Data) {
       (p.review !== undefined && typeof p.review !== 'string') ||
       (p.position &&
         ((p.position.week !== undefined && typeof p.position.week !== 'string') ||
+          (p.position.restRestart !== undefined && typeof p.position.restRestart !== 'string') ||
+          (p.position.restCalendarOverride !== undefined &&
+            typeof p.position.restCalendarOverride !== 'string') ||
           (p.position.carouselWorkout !== undefined &&
             typeof p.position.carouselWorkout !== 'string') ||
           (p.position.rotationWeek !== undefined &&
@@ -307,6 +314,15 @@ export function mergePrograms(current: Data, incoming: Data): Data {
       if (!entries.some((x) => x.id === copy.id)) entries.push(copy);
       if (selected === p.id) selected = copy.id;
     } else if (!same) entries.push(clone(p));
+    else if (p.position?.restRestart || p.position?.restCalendarOverride) {
+      same.position = {
+        ...(same.position || p.position),
+        ...(p.position.restRestart ? { restRestart: p.position.restRestart } : {}),
+        ...(p.position.restCalendarOverride
+          ? { restCalendarOverride: p.position.restCalendarOverride }
+          : {}),
+      };
+    }
   }
   const next = { ...b, programs: entries, activeProgramId: selected };
   // Do not save the incoming projection over the resident entry with a conflicting ID.

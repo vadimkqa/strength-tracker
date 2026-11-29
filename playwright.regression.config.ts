@@ -13,6 +13,7 @@ export default defineConfig({
           '**/carousel-completion.spec.ts',
           '**/records.spec.ts',
           '**/streak-freeze.spec.ts',
+          '**/rest-rotation.spec.ts',
           '**/decimal-weights.spec.ts',
           '**/iphone-accessory.spec.ts',
         ]

@@ -16,6 +16,7 @@ import { CalendarSettings } from './CalendarSettings';
 import {
   applyAutomaticSelection,
   automaticSelectionKey,
+  restRotationMessage,
   calendarStatus,
   carouselCompletions,
   matchesSuggestion,
@@ -190,21 +191,7 @@ function App() {
     const key = automaticSelectionKey(saved, now);
     if (automaticKey.current === key) return;
     automaticKey.current = key;
-    const next = applyAutomaticSelection(saved, now);
-    if (
-      JSON.stringify([
-        next.rotationWeek,
-        next.carouselWorkout,
-        next.week,
-        next.difficultyOverride,
-      ]) !==
-      JSON.stringify([
-        saved.rotationWeek,
-        saved.carouselWorkout,
-        saved.week,
-        saved.difficultyOverride,
-      ])
-    )
+    if (applyAutomaticSelection(saved, now) !== saved)
       change((d) => applyAutomaticSelection(d, now, saved.history));
   }, [now, savedData, pending, error, restoring]);
   function acceptSaved(d: Data, animate = true) {
@@ -402,6 +389,8 @@ function App() {
       );
   const selectedIntensity = workoutDifficulty(data, index);
   const suggestion = savedData ? suggestWorkout(savedData, now) : null;
+  const restMessage = savedData ? restRotationMessage(savedData, now) : null;
+  const calendarMessage = calendarStatus(data, now);
   const completions = carouselCompletions(data, now, savedData?.history || []);
   const selectedCompletion = completions[cards[index]?.key];
   const context = selectedCompletion?.completed
@@ -524,11 +513,16 @@ function App() {
                       </div>
                     </div>
                   )}
-                  {(context || calendarStatus(data)) && (
+                  {restMessage && (
+                    <p className="calendar-context" role="status">
+                      {restMessage}
+                    </p>
+                  )}
+                  {(context || (!restMessage && calendarMessage)) && (
                     <p
                       className="calendar-context"
                       role="status"
-                      title={calendarStatus(data) || undefined}
+                      title={calendarMessage || undefined}
                     >
                       {context ||
                         (currentProgram(data)?.calendar?.enabled === false
