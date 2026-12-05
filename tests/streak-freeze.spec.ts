@@ -199,3 +199,55 @@ test('on Thursday, select Tuesday retroactively and extend the active period bac
   );
   expect((await stored(page)).history).toEqual(initial.history);
 });
+
+test('shows Freeze for rest, planned and elapsed training dates while keeping Done through reload and history', async ({
+  page,
+}) => {
+  const d = streakData(3, 5);
+  d.history = d.history.filter((w) => w.finished! < Date.parse('2026-11-11T00:00Z'));
+  d.streak!.freezes = [
+    {
+      id: 'calendar-rest',
+      start: '2026-11-10',
+      end: '2026-11-15',
+      updatedAt: Date.parse('2026-11-12T10:00Z'),
+    },
+  ];
+  await seedStreak(page, d);
+  await page.clock.setSystemTime(Date.parse('2026-11-12T12:00Z'));
+  await page.reload();
+  await openStreak(page);
+  const current = page.getByRole('region', { name: "This week's streak progress" });
+  const cell = (region: typeof current, date: string) =>
+    region.locator(`li[aria-label*=" ${date}:"]`);
+  async function checkWeek(region: typeof current) {
+    await expect(cell(region, '2026-11-09')).toContainText('Done');
+    await expect(cell(region, '2026-11-10')).toHaveClass(/\bcompleted\b/);
+    await expect(cell(region, '2026-11-10')).toContainText('Done');
+    for (const date of ['2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15']) {
+      const covered = cell(region, date);
+      await expect(covered).toHaveClass(/\bfreeze\b/);
+      await expect(covered).toContainText('❄');
+      await expect(covered.locator('.training-calendar-state')).toHaveText('Freeze');
+      await expect(covered).not.toHaveClass(/\b(missed|rest|scheduled)\b/);
+    }
+  }
+  await checkWeek(current);
+  await expect(cell(current, '2026-11-12')).toHaveAttribute('aria-current', 'date');
+  await expect(current.getByTestId('weekly-progress')).toHaveText('2 / 5');
+  await page.reload();
+  await openStreak(page);
+  await checkWeek(current);
+  // Sunday is still frozen up to Vienna midnight, which falls on Sunday in UTC.
+  await page.clock.setSystemTime(Date.parse('2026-11-15T23:00Z'));
+  await page.reload();
+  await openStreak(page);
+  await expect(cell(current, '2026-11-16')).toHaveAttribute('aria-current', 'date');
+  await expect(current.locator('.training-calendar-day.freeze')).toHaveCount(0);
+  const prior = page.locator('.streak-week').filter({ hasText: '2026-11-09 —' });
+  await prior.locator('summary').click();
+  await checkWeek(prior);
+  await expect(prior).toContainText('Streak protected for this week');
+  await expect(prior).not.toContainText('more distinct training days needed');
+  expect((await stored(page)).history).toEqual(d.history);
+});

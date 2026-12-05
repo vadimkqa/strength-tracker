@@ -2695,6 +2695,17 @@ main.home-screen {
   border-color: transparent;
   color: var(--muted);
 }
+.training-calendar-day.freeze {
+  background: var(--freeze-fill);
+  border-color: #544d66;
+}
+.training-calendar-day.freeze .training-calendar-symbol,
+.training-calendar-day.freeze .training-calendar-state {
+  color: var(--freeze-ink);
+}
+.training-calendar-day.freeze .training-calendar-symbol {
+  border-color: transparent;
+}
 .training-calendar-day.today {
   outline: 1px solid #a695c270;
   outline-offset: 2px;
@@ -3634,7 +3645,8 @@ html[data-workout-keyboard='true'] .live-set-controls button {
 }
 
 .streak-freeze,
-.freeze-hero-status {
+.freeze-hero-status,
+.training-calendar-day.freeze {
   --freeze-ink: #c6bfdf;
   --freeze-fill: #302b3c;
 }

@@ -152,10 +152,10 @@ export function StreakDashboard({ data, now, busy, change }: Props) {
               control.
             </p>
           )}
-        {goal && <TrainingWeekCalendar days={goal.days} />}
+        {goal && <TrainingWeekCalendar days={goal.days} restPeriods={s.freezes || []} />}
         <p className="muted training-calendar-note">
-          One saved training day per date. Rest-day and make-up workouts count toward the same
-          weekly target.
+          One saved training day per date. Workouts on rest or freeze days count toward the weekly
+          target.
         </p>
       </section>
       <details className="card streak-settings">
@@ -359,11 +359,13 @@ export function StreakDashboard({ data, now, busy, change }: Props) {
                     {g.goal.showCycle ? ` · Program Week ${g.goal.cycleWeek}` : ''} · {g.completed}/
                     {g.goal.target ?? 'Unspecified'}
                   </p>
-                  <TrainingWeekCalendar days={g.days} />
+                  <TrainingWeekCalendar days={g.days} restPeriods={s.freezes || []} />
                   <p className="muted">
-                    {g.goal.target === null
-                      ? 'Weekly target not specified.'
-                      : `${Math.max(0, g.goal.target - g.completed)} more distinct training days needed.`}
+                    {w.status === 'frozen'
+                      ? 'Streak protected for this week. Saved training days still count toward the target.'
+                      : g.goal.target === null
+                        ? 'Weekly target not specified.'
+                        : `${Math.max(0, g.goal.target - g.completed)} more distinct training days needed.`}
                   </p>
                 </div>
               ))}
