@@ -1,3 +1,4 @@
+import { equipmentName } from './equipment';
 import { useEffect, useRef } from 'react';
 import type { Data } from './data';
 import { formatTime } from './data';
@@ -105,7 +106,12 @@ export function WorkoutCompletion({
                 <ul>
                   {e.sets.map((s, i) => (
                     <li key={s.id || i}>
-                      <span>Set {s.prescription?.number ?? i + 1}</span>
+                      <span>
+                        Set {s.prescription?.number ?? i + 1}
+                        {loggedSet(e, s) &&
+                          equipmentName(data, e, s) &&
+                          ' · ' + equipmentName(data, e, s)}
+                      </span>
                       <b>
                         {loggedSet(e, s)
                           ? `${s.weight} kg × ${s.reps}`

@@ -66,7 +66,7 @@ export function workoutCompletion(data: Data, id: string, now = Date.now()) {
     workout,
     name: savedWorkoutName(data, workout),
     ...workoutStatistics(workout),
-    records: workout.finished! <= now ? sessionRecords(workout, through.history) : [],
+    records: workout.finished! <= now ? sessionRecords(workout, through.history, data) : [],
     streak: {
       week: calendarWeek(at, STREAK_TIME_ZONE),
       completed: goal?.completed || 0,

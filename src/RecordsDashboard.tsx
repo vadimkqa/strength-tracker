@@ -1,3 +1,5 @@
+import { equipmentKey, initialVariant } from './equipment';
+import { VariantPicker } from './EquipmentControls';
 import { ProgressionTimeline } from './Progression';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Data } from './data';
@@ -62,7 +64,15 @@ const metricLabels: Record<ChartMetric, string> = {
   weight: 'Top completed-set weight',
   volume: 'Total exercise training volume',
 };
-function ProgressChart({ record, now }: { record: ExerciseRecord; now: number }) {
+function ProgressChart({
+  record,
+  now,
+  equipment,
+}: {
+  record: ExerciseRecord;
+  now: number;
+  equipment?: string;
+}) {
   const [metric, setMetric] = useState<ChartMetric>('estimate'),
     [range, setRange] = useState<ChartRange>('all'),
     [chosen, setChosen] = useState<string | null>(null);
@@ -77,6 +87,11 @@ function ProgressChart({ record, now }: { record: ExerciseRecord; now: number })
   return (
     <section className="card pr-chart" aria-label="Exercise progress chart">
       <h2>Progress over time</h2>
+      {equipment && (
+        <p className="equipment-tag">
+          {record.name} · {equipment}
+        </p>
+      )}
       <label htmlFor="pr-metric">Chart metric</label>
       <select
         id="pr-metric"
@@ -297,7 +312,14 @@ function Detail({
         Rep PRs mean more reps at the same logged load. Weight PRs and estimated strength PRs are
         tracked separately.
       </p>
-      <ProgressChart key={record.id} record={record} now={now} />
+      <ProgressChart
+        key={record.id}
+        record={record}
+        now={now}
+        equipment={
+          data.equipment?.[record.parentId]?.variants.find((v) => v.id === record.variantId)?.name
+        }
+      />
       <ProgressionTimeline
         data={data}
         id={record.id}
@@ -368,15 +390,43 @@ export function RecordsDashboard({
     [sort, setSort] = useState<RecordSort>('alphabetical'),
     [search, setSearch] = useState(''),
     [intensity, setIntensity] = useState<SessionFilter>('all'),
+    [variant, setVariant] = useState(''),
     [selected, setSelected] = useState<string | null>(null),
     [reordering, setReordering] = useState(false);
-  const records = useMemo(
+  const observations = useMemo(
       () => exerciseRecords(data.history, intensity),
       [data.history, intensity],
     ),
+    records = useMemo(() => {
+      // One favorite and one list row per parent. Only timestamps span variants.
+      const parents = new Map<string, ExerciseRecord>();
+      for (const row of observations) {
+        const prior = parents.get(row.parentId);
+        const group = data.equipment?.[row.parentId];
+        const preferred = group && initialVariant(group);
+        const chosen =
+          !prior ||
+          row.variantId === preferred ||
+          (prior.variantId !== preferred && row.lastTrained > prior.lastTrained)
+            ? row
+            : prior;
+        parents.set(row.parentId, {
+          ...chosen,
+          id: row.parentId,
+          names: [...new Set([...(prior?.names || []), ...row.names])],
+          lastTrained: Math.max(row.lastTrained, prior?.lastTrained ?? -Infinity),
+          lastPR:
+            row.lastPR === null
+              ? (prior?.lastPR ?? null)
+              : Math.max(row.lastPR, prior?.lastPR ?? -Infinity),
+        });
+      }
+      return [...parents.values()];
+    }, [observations, data.equipment]),
     favorites = data.prPreferences?.favorites || [],
     visible = selectRecords(records, favorites, filter, sort, search, now),
-    detail = records.find((r) => r.id === selected);
+    group = selected ? data.equipment?.[selected] : undefined,
+    detail = observations.find((r) => r.id === equipmentKey(selected || '', variant));
   const prefs = (fn: (favorites: string[]) => string[]) =>
     change((d) => ({
       ...d,
@@ -400,6 +450,9 @@ export function RecordsDashboard({
   return (
     <div className="pr-dashboard">
       {selected && sessionControl}
+      {group && group.variants.length > 1 && (
+        <VariantPicker variants={group.variants} value={variant} select={setVariant} />
+      )}
       {selected ? (
         detail ? (
           <Detail
@@ -413,8 +466,8 @@ export function RecordsDashboard({
           <>
             <button onClick={() => setSelected(null)}>← All records</button>
             <p role="status" className="muted">
-              No completed sets for this exercise with the selected intensity. Choose All sessions
-              to see its history.
+              {group && 'No previous performance. '}No completed sets for this exercise with the
+              selected intensity. Choose All sessions to see its history.
             </p>
           </>
         )
@@ -486,7 +539,10 @@ export function RecordsDashboard({
           {visible.length ? (
             <ul className="pr-list" aria-label="Exercise records">
               {visible.map((r) => {
-                const favorite = favorites.includes(r.id),
+                const equipment = data.equipment?.[r.id]?.variants.find(
+                    (v) => v.id === r.variantId,
+                  ),
+                  favorite = favorites.includes(r.id),
                   index = favorites.indexOf(r.id);
                 return (
                   <li key={r.id} className="pr-exercise-row">
@@ -501,12 +557,18 @@ export function RecordsDashboard({
                     </button>
                     <button
                       className="pr-open"
-                      onClick={() => setSelected(r.id)}
+                      onClick={() => {
+                        setSelected(r.id);
+                        setVariant(r.variantId);
+                      }}
                       aria-label={`View records for ${r.name}`}
                     >
                       <span className="pr-row-copy">
                         <strong>{r.name}</strong>
-                        <span className="record">{load(r.best)}</span>
+                        <span className="record">
+                          {equipment && equipment.name + ' · '}
+                          {load(r.best)}
+                        </span>
                       </span>
                       <Sparkline record={r} />
                       <span aria-hidden="true">›</span>

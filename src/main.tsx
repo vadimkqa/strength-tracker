@@ -1,3 +1,5 @@
+import { equipmentName, exerciseIdentity } from './equipment';
+import { preparePerformance } from './performance';
 import { ProgressionProvider, ProgressionSettings } from './Progression';
 import { RecordsDashboard } from './RecordsDashboard';
 import { WorkoutCompletion } from './WorkoutCompletion';
@@ -93,6 +95,17 @@ function Icon({ name }: { name: Tab }) {
       {paths[name]}
     </svg>
   );
+}
+function prepareAddedExercise(w: Workout, name: string, data: Data) {
+  const exercise = {
+    id: crypto.randomUUID(),
+    name,
+    rest: data.restDefault,
+    sets: [newSet(), newSet(), newSet()],
+  };
+  if (!data.equipment?.[exerciseIdentity(name)]) return exercise;
+  return preparePerformance({ ...w, exercises: [exercise] }, data.history, data.equipment)
+    .exercises[0];
 }
 function App() {
   useKeyboardViewport();
@@ -623,6 +636,7 @@ function App() {
                                       cycleWeek: programTemplate.week,
                                     }
                                   : undefined,
+                                d.equipment,
                               )
                             : createWorkout(
                                 cards[index]?.key,
@@ -630,6 +644,8 @@ function App() {
                                 d.plan,
                                 Date.now(),
                                 d.history,
+                                undefined,
+                                d.equipment,
                               )),
                           programId: d.activeProgramId,
                           ...(selectedCompletion ? { scheduledFor: selectedCompletion.date } : {}),
@@ -675,15 +691,7 @@ function App() {
                         if (name?.trim())
                           activeChange((w) => ({
                             ...w,
-                            exercises: [
-                              ...w.exercises,
-                              {
-                                id: crypto.randomUUID(),
-                                name: name.trim(),
-                                rest: data.restDefault,
-                                sets: [newSet(), newSet(), newSet()],
-                              },
-                            ],
+                            exercises: [...w.exercises, prepareAddedExercise(w, name.trim(), data)],
                           }));
                       }}
                     >
@@ -830,7 +838,11 @@ function App() {
                         <p className="muted">
                           {e.sets
                             .filter((s) => loggedSet(e, s))
-                            .map((s) => `${s.weight || 0} kg × ${s.reps}`)
+                            .map((s) =>
+                              [equipmentName(data, e, s), `${s.weight || 0} kg × ${s.reps}`]
+                                .filter(Boolean)
+                                .join(' · '),
+                            )
                             .join(' · ') || 'No completed sets'}
                         </p>
                       </div>

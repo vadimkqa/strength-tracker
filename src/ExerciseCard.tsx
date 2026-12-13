@@ -1,12 +1,14 @@
-import { ExerciseProgression } from './Progression';
+import { EquipmentControls } from './EquipmentControls';
+import { equipmentName, performanceKey, recordIdentity, initialVariant } from './equipment';
+import { ExerciseProgression, WorkoutContext } from './Progression';
 import { normalizedWeight, weightDraft, weightValue } from './weight';
 import { advanceSetInput } from './SetInputNavigation';
 import { removeLiveSet } from './live-sets';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import type { Exercise, Workout } from './data';
 import { cardExpanded, exerciseComplete, toggleExerciseCard } from './exercise-cards';
 import { positions, selectSet, skipSet, reconcile, validLog } from './controller';
-import { exerciseIdentity, addPerformanceSet, setNumber } from './performance';
+import { exerciseIdentity, addPerformanceSet, setNumber, switchEquipment } from './performance';
 import { repsLabel } from './prescriptions';
 import type { ExerciseSortControls } from './SortableWorkout';
 interface Props {
@@ -21,6 +23,8 @@ const photos: Record<string, string> = {
   [exerciseIdentity('Leg Press')]: 'legs',
 };
 export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
+  const [editing, setEditing] = useState(false);
+  const context = useContext(WorkoutContext);
   const open = cardExpanded(w, e),
     complete = exerciseComplete(w, e),
     running = w.controller?.running?.exerciseId === e.id;
@@ -54,14 +58,25 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
   }
   const toggle = () => change((w) => toggleExerciseCard(w, e.id));
   function edit() {
+    setEditing(false);
     const name = prompt('Exercise name', e.name);
     if (name === null) return;
     const rest = prompt('Rest between sets (seconds)', e.rest === null ? '' : String(e.rest));
     modify((e) => {
       const next = name.trim() || e.name;
       if (exerciseIdentity(next) !== exerciseIdentity(e.name)) {
+        if (
+          (context?.data.equipment?.[recordIdentity(e)] &&
+            e.sets.some((s) => s.done || s.timing || s.needsLogging)) ||
+          w.controller?.running?.exerciseId === e.id
+        )
+          throw Error('Keep the exercise name for logged or running equipment sets.');
+        delete e.variantId;
+        e.sets.forEach((s) => delete s.variantId);
         e.exerciseKey = exerciseIdentity(next);
         delete e.previousPerformance;
+        const group = context?.data.equipment?.[e.exerciseKey];
+        if (group && context) switchEquipment(w, e, initialVariant(group), context.data.history);
       }
       e.name = next;
       if (rest !== null && rest.trim() !== '' && Number.isFinite(Number(rest)) && Number(rest) >= 0)
@@ -136,7 +151,12 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
             ) : null}
           </button>
         </h3>
-        <button className="exercise-edit" aria-label={`Edit ${e.name}`} onClick={edit}>
+        <button
+          className="exercise-edit"
+          aria-label={`Edit ${e.name}`}
+          aria-expanded={editing}
+          onClick={() => setEditing(!editing)}
+        >
           Edit
         </button>
         <button
@@ -151,6 +171,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
           </svg>
         </button>
       </div>
+      <EquipmentControls exercise={e} editing={editing} edit={edit} />
       <div
         id={bodyId}
         className={`exercise-collapse ${open ? 'expanded' : ''}`}
@@ -158,7 +179,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
         aria-hidden={!open}
       >
         <div className="exercise-content">
-          <ExerciseProgression workout={w} exercise={e} />
+          <ExerciseProgression key={performanceKey(e)} workout={w} exercise={e} />
           <div
             className="setrow performance-row set-head"
             aria-label={`${e.name} set logging columns`}
@@ -210,6 +231,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                     value={s[field]}
                     onChange={(event) =>
                       set(s.id!, (s) => {
+                        s.entered = { ...s.entered, [field]: true };
                         s[field] =
                           field === 'weight' ? weightDraft(event.target.value) : event.target.value;
                         if (s.done && !validLog(s)) {
@@ -269,11 +291,18 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                       Use 0 or positive kg with up to 3 decimal places.
                     </small>
                   )}
-                  <span className="previous-set">
-                    {previous
-                      ? `Last: ${previous.weight} kg × ${previous.reps}`
-                      : 'No previous performance'}
-                  </span>
+                  {context &&
+                    (s.done || s.timing || s.needsLogging) &&
+                    equipmentName(context.data, e, s) && (
+                      <small className="equipment-tag">{equipmentName(context.data, e, s)}</small>
+                    )}
+                  {performanceKey(e, s) === performanceKey(e) && (
+                    <span className="previous-set">
+                      {previous
+                        ? `Last: ${previous.weight} kg × ${previous.reps}`
+                        : 'No previous performance'}
+                    </span>
+                  )}
                   {s.skipped && <small className="set-skip-label">Skipped · not completed</small>}
                   {s.prescription && (
                     <small className="prescription-per-set">

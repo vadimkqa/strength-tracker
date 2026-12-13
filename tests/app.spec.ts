@@ -206,6 +206,7 @@ test('exercise editing/addition, screen navigation, undo, discard and explicit h
     dialog.accept(dialog.type() === 'prompt' ? prompts.shift() : undefined),
   );
   await page.getByRole('button', { name: 'Edit Bench Press', exact: true }).click();
+  await page.getByRole('button', { name: 'Name & rest' }).click();
   await expect(page.getByRole('heading', { name: 'Custom Press', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Add', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Cable Crunch', exact: true })).toBeVisible();

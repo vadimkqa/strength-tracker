@@ -1,3 +1,4 @@
+import { performanceKey, ORIGINAL } from './equipment';
 import type { Exercise, SetEntry, Workout } from './data';
 import type { ProgressionPreferences } from './progression-preferences';
 import {
@@ -148,6 +149,7 @@ export function comparableSessions(
       if (matches.length !== 1) return [];
       const ex = matches[0];
       return complete(ex) &&
+        ex.sets.every((s) => performanceKey(ex, s) === performanceKey(e)) &&
         progressionIntensity(h, ex) === intensity &&
         savedIntensity(h, { ...ex, exerciseIntensity: '' }) ===
           savedIntensity(w, { ...e, exerciseIntensity: '' }) &&
@@ -166,6 +168,7 @@ export function comparableSessions(
 /** Defaults are proposals for recognizable free-weight movements, never machine compatibility claims. */
 export function defaultIncrement(e: Exercise): string | null {
   if (
+    (e.variantId && e.variantId !== ORIGINAL) ||
     loadKind(e) !== 'external' ||
     /machine|cable|smith|leg press|hammer|assisted|hack|belt|lever|sled/i.test(e.name)
   )
@@ -180,7 +183,7 @@ export function defaultIncrement(e: Exercise): string | null {
   return null;
 }
 export function preferredIncrement(e: Exercise, prefs?: ProgressionPreferences) {
-  return prefs?.increments[recordIdentity(e)] || defaultIncrement(e);
+  return prefs?.increments[performanceKey(e)] || defaultIncrement(e);
 }
 export function progressionSuggestion(
   w: Workout,
@@ -383,11 +386,20 @@ export function applyProgressionTarget(
   if (!e || e.skipped || w.finished !== undefined) return w;
   for (const target of suggestion.targets) {
     const s = e.sets.find((s) => s.id === target.setId);
-    if (!s || s.done || s.skipped || s.needsLogging || w.controller?.running?.setId === s.id)
+    if (
+      !s ||
+      performanceKey(e, s) !== performanceKey(e) ||
+      s.done ||
+      s.skipped ||
+      s.needsLogging ||
+      w.controller?.running?.setId === s.id
+    )
       continue;
     for (const key of ['weight', 'reps'] as const)
-      if (!String(s[key]).trim() || (overwrite && String(s[key]) !== target[key]))
+      if (!String(s[key]).trim() || (overwrite && String(s[key]) !== target[key])) {
         s[key] = target[key];
+        if (e.variantId) s.entered = { ...s.entered, [key]: true };
+      }
   }
   return w;
 }
@@ -411,11 +423,17 @@ export function progressionTimeline(history: Workout[], id: string) {
     .sort((a, b) => a.finished! - b.finished! || a.started - b.started)
     .flatMap((w) => {
       const exercises = w.exercises.filter(
-        (e) => recordIdentity(e) === id && !e.skipped && e.sets.some((s) => loggedSet(e, s)),
+        (e) => !e.skipped && e.sets.some((s) => performanceKey(e, s) === id && loggedSet(e, s)),
       );
       if (exercises.length !== 1) return [];
-      const e = exercises[0],
-        previous = comparableSessions(w, e, history)[0];
+      const source = exercises[0];
+      const e = {
+        ...source,
+        variantId: source.sets.find((s) => performanceKey(source, s) === id)?.variantId,
+      };
+      const previous = e.sets.every((s) => performanceKey(e, s) === id)
+        ? comparableSessions(w, e, history)[0]
+        : undefined;
       let label = 'Insufficient comparable history';
       if (complete(e) && previous) {
         const prior = previous.exercise.sets;
