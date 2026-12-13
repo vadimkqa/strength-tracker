@@ -238,3 +238,24 @@ it('restarts a three-week import using its weekday assignments and cycles throug
   ] as const)
     expect(suggestWorkout(d, noon(date))).toMatchObject({ date, week });
 });
+
+it('hides the return notice only after a performed workout finishes after the Vienna rest boundary', () => {
+  const d = rested();
+  const after = Date.parse('2026-11-29T23:10:00Z');
+  const duringRest = {
+    ...savedSession(d, 1, 'Tuesday', '2026-11-29'),
+    started: Date.parse('2026-11-29T22:30:00Z'),
+    finished: Date.parse('2026-11-29T22:59:59Z'),
+  };
+  const afterRest = {
+    ...duringRest,
+    id: 'real-return-workout',
+    finished: Date.parse('2026-11-29T23:00:00Z'),
+  };
+  d.history = [duringRest, { ...afterRest, isTest: true }];
+  expect(restRotationMessage(d, after)).toBe('Rest complete · Starting Week 1');
+  d.history.push(afterRest);
+  expect(restRotationMessage(d, after)).toBeNull();
+  expect(restRotationMessage(parseData(JSON.parse(JSON.stringify(d))), after)).toBeNull();
+  expect(suggestWorkout(d, after)).toMatchObject({ week: 1, date: '2026-12-01' });
+});
