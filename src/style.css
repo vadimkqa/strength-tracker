@@ -2461,14 +2461,14 @@ main.home-screen {
 }
 
 .home-screen .rotation-selection:has(+ .train-statuses) {
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 .home-screen .train-statuses {
   display: flex;
   flex-direction: column;
   gap: 4px;
   flex: none;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
   text-align: center;
   color: var(--muted);
 }
@@ -2482,8 +2482,13 @@ main.home-screen {
 }
 .train-statuses .calendar-context {
   font-size: 9px;
-  line-height: 12px;
+  line-height: 10px;
   letter-spacing: 1px;
+}
+@media (max-height: 700px) {
+  .home-screen .train-statuses:has(.rest-rotation-context) + .playing-stack-shell {
+    margin-bottom: 5px;
+  }
 }
 .calendar-settings details {
   margin-block: 16px;
