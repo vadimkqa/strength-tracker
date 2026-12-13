@@ -513,22 +513,26 @@ function App() {
                       </div>
                     </div>
                   )}
-                  {restMessage && (
-                    <p className="calendar-context" role="status">
-                      {restMessage}
-                    </p>
-                  )}
-                  {(context || (!restMessage && calendarMessage)) && (
-                    <p
-                      className="calendar-context"
-                      role="status"
-                      title={calendarMessage || undefined}
-                    >
-                      {context ||
-                        (currentProgram(data)?.calendar?.enabled === false
-                          ? 'Calendar selection off'
-                          : 'Calendar selection needs setup in Settings')}
-                    </p>
+                  {(restMessage || context || calendarMessage) && (
+                    <div className="train-statuses">
+                      {restMessage && (
+                        <p className="rest-rotation-context" role="status">
+                          {restMessage}
+                        </p>
+                      )}
+                      {(context || (!restMessage && calendarMessage)) && (
+                        <p
+                          className="calendar-context"
+                          role="status"
+                          title={calendarMessage || undefined}
+                        >
+                          {context ||
+                            (currentProgram(data)?.calendar?.enabled === false
+                              ? 'Calendar selection off'
+                              : 'Calendar selection needs setup in Settings')}
+                        </p>
+                      )}
+                    </div>
                   )}
                   <WorkoutCarousel
                     completions={completions}

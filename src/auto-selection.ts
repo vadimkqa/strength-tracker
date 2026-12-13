@@ -54,7 +54,14 @@ export function restRotationMessage(data: Data, now: number) {
     restart && program.calendar?.enabled !== false
       ? addDays(monday(restart.date), 6)
       : addDays(rest.restart.end, 7);
-  return rest.today <= through ? 'Rest complete · Starting Week 1' : null;
+  if (rest.today > through) return null;
+  const end = rest.restart.end;
+  const completedSinceRest = data.history.some(
+    (workout) =>
+      !calendarCompletionReason(workout, now) &&
+      localDate(workout.finished!, STREAK_TIME_ZONE) > end,
+  );
+  return completedSinceRest ? null : 'Rest complete · Starting Week 1';
 }
 
 export function calendarStatus(data: Data, now = Date.now()) {
