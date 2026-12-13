@@ -3817,3 +3817,72 @@ html[data-workout-keyboard='true'] .live-set-controls button {
 .freeze-review-weeks small {
   color: var(--muted);
 }
+
+/* Equipment selection stays in the card's normal flow, outside the drag handle. */
+.equipment-picker,
+.equipment-editor {
+  margin: 10px 0;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.equipment-picker button,
+.equipment-editor button {
+  min-height: 38px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: 13px;
+  flex: 1;
+}
+.equipment-picker button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.equipment-picker button[aria-pressed='true'] {
+  color: var(--text);
+  background: #302c3a;
+  border-color: #675b7a;
+}
+select.equipment-picker {
+  display: block;
+  padding: 8px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 16px;
+}
+.equipment-tag {
+  color: var(--highlight);
+  overflow-wrap: anywhere;
+}
+.equipment-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: var(--muted);
+  padding: 10px;
+  font-size: 13px;
+}
+.equipment-editor p {
+  margin: 0;
+}
+.equipment-editor strong {
+  color: var(--text);
+}
+.equipment-editor div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.equipment-editor button {
+  color: var(--text);
+  flex-basis: auto;
+}

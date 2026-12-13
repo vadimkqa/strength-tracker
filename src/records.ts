@@ -1,6 +1,7 @@
 import { weightValue, weightVolume, sumVolumes } from './weight';
 import type { Exercise, Workout } from './data';
-import { exerciseIdentity } from './performance';
+import { performanceKey, recordIdentity, ORIGINAL } from './equipment';
+export { recordIdentity } from './equipment';
 import { beatsRecord, loggedSet, type PersonalRecord } from './workout-results';
 export type SessionFilter = 'all' | 'easy' | 'hard';
 export type RecordSort = 'alphabetical' | 'trained' | 'achieved';
@@ -19,6 +20,8 @@ export interface Performance extends PersonalRecord {
   prs: { weight: boolean; reps: boolean; strength: boolean };
 }
 export interface ExerciseRecord {
+  parentId: string;
+  variantId: string;
   id: string;
   name: string;
   names: string[];
@@ -30,10 +33,6 @@ export interface ExerciseRecord {
   lastPR: number | null;
   lastTrained: number;
 }
-export const recordIdentity = (exercise: Exercise) =>
-  typeof exercise.exerciseKey === 'string' && exercise.exerciseKey.trim()
-    ? exercise.exerciseKey
-    : exerciseIdentity(exercise.name);
 export function loadKind(exercise: Exercise): LoadKind {
   const text = `${exercise.kind || ''} ${exercise.name}`;
   if (/\bassisted\b|\bassistance\b/i.test(text)) return 'assisted';
@@ -75,7 +74,16 @@ export function exerciseRecords(
   workouts: Workout[],
   intensity: SessionFilter = 'all',
 ): ExerciseRecord[] {
-  const groups = new Map<string, { name: string; names: Set<string>; history: Performance[] }>();
+  const groups = new Map<
+    string,
+    {
+      parentId: string;
+      variantId: string;
+      name: string;
+      names: Set<string>;
+      history: Performance[];
+    }
+  >();
   for (const w of [...workouts]
     .filter(completedWorkout)
     .sort((a, b) => a.finished! - b.finished!)) {
@@ -83,13 +91,19 @@ export function exerciseRecords(
       if (e.skipped) continue;
       const session = savedIntensity(w, e);
       if (intensity !== 'all' && session !== intensity) continue;
-      const id = recordIdentity(e),
-        kind = loadKind(e);
+      const kind = loadKind(e);
       for (const s of e.sets) {
         if (!loggedSet(e, s)) continue;
+        const id = performanceKey(e, s);
         let group = groups.get(id);
         if (!group) {
-          group = { name: e.name, names: new Set(), history: [] };
+          group = {
+            parentId: recordIdentity(e),
+            variantId: s.variantId ?? ORIGINAL,
+            name: e.name,
+            names: new Set(),
+            history: [],
+          };
           groups.set(id, group);
         }
         group.names.add(e.name);
@@ -139,6 +153,8 @@ export function exerciseRecords(
     });
     return {
       id,
+      parentId: g.parentId,
+      variantId: g.variantId,
       name: g.name,
       names: [...g.names],
       history: g.history,

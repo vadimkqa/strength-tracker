@@ -1,3 +1,12 @@
+import { savedIntensity } from './records';
+import {
+  exerciseIdentity,
+  recordIdentity,
+  ORIGINAL,
+  initialVariant,
+  type EquipmentLibrary,
+} from './equipment';
+export { exerciseIdentity } from './equipment';
 import { normalizedWeight, weightValue } from './weight';
 import type { Exercise, SetEntry, Workout } from './data';
 export interface PreviousSet {
@@ -9,10 +18,7 @@ export interface PerformanceReference {
   finished: number;
   sets: Record<string, PreviousSet>;
 }
-// Exact orthographic identity only: punctuation, equipment and variant words are never removed.
-export const exerciseIdentity = (name: string) =>
-  `exercise:${JSON.stringify(name.trim().replace(/\s+/g, ' ').toLowerCase())}`;
-const intensity = (ex: Exercise) => (ex.exerciseIntensity || '').trim().toUpperCase();
+
 export function setNumber(set: SetEntry, index: number): number | null {
   return set.prescription ? set.prescription.number : index + 1;
 }
@@ -24,16 +30,26 @@ export function previousPerformance(
   exercise: Exercise,
   history: Workout[],
 ): PerformanceReference | undefined {
-  const identity = exercise.exerciseKey || exerciseIdentity(exercise.name);
+  const identity = recordIdentity(exercise);
+  const intensity = (ex: Exercise, w: Workout) => {
+    // Keep the legacy exercise-only matching rule for unconfigured movements.
+    const level = exercise.variantId ? savedIntensity(w, ex) : 'unknown';
+    return level === 'unknown' ? (ex.exerciseIntensity || '').trim().toUpperCase() : level;
+  };
+  const matches = (s: SetEntry) =>
+    s.done &&
+    !s.skipped &&
+    !s.needsLogging &&
+    (s.variantId ?? ORIGINAL) === (exercise.variantId ?? ORIGINAL);
   const candidates = history
     .filter((w) => Number.isFinite(w.finished))
     .flatMap((w) =>
       w.exercises
         .filter(
           (ex) =>
-            (ex.exerciseKey || exerciseIdentity(ex.name)) === identity &&
-            intensity(ex) === intensity(exercise) &&
-            ex.sets.some((s) => s.done),
+            recordIdentity(ex) === identity &&
+            intensity(ex, w) === intensity(exercise, workout) &&
+            ex.sets.some(matches),
         )
         .map((ex) => ({
           w,
@@ -50,7 +66,7 @@ export function previousPerformance(
     if (
       n === null ||
       chosen.ex.sets.filter((x, j) => setNumber(x, j) === n).length !== 1 ||
-      !s.done ||
+      !matches(s) ||
       weightValue(s.weight) === null ||
       !Number.isInteger(Number(s.reps)) ||
       Number(s.reps) <= 0
@@ -63,12 +79,24 @@ export function previousPerformance(
 export function suggestSet(ex: Exercise, set: SetEntry, index: number): SetEntry {
   const number = setNumber(set, index);
   const previous = number === null ? undefined : ex.previousPerformance?.sets[number];
-  return { ...set, weight: previous?.weight ?? '', reps: previous?.reps ?? '', done: false };
+  return {
+    ...set,
+    ...(ex.variantId ? { variantId: ex.variantId } : {}),
+    weight: previous?.weight ?? '',
+    reps: previous?.reps ?? '',
+    done: false,
+  };
 }
-export function preparePerformance(workout: Workout, history: Workout[]): Workout {
+export function preparePerformance(
+  workout: Workout,
+  history: Workout[],
+  equipment?: EquipmentLibrary,
+): Workout {
   const result = structuredClone(workout);
   result.exercises.forEach((ex) => {
     ex.exerciseKey ||= exerciseIdentity(ex.name);
+    const group = equipment?.[recordIdentity(ex)];
+    if (group) ex.variantId = initialVariant(group);
     ex.previousPerformance = previousPerformance(result, ex, history);
     ex.sets = ex.sets.map((s, i) => suggestSet(ex, s, i));
   });
@@ -85,4 +113,22 @@ export function addPerformanceSet(ex: Exercise): void {
       source: 'Manually added',
     };
   ex.sets.push(suggestSet(ex, set, ex.sets.length));
+}
+
+// Called inside the same cloned data transaction as the preference change.
+export function switchEquipment(w: Workout, e: Exercise, id: string, history: Workout[]) {
+  if (w.finished !== undefined || w.controller?.running)
+    throw Error('Stop the running set before switching equipment.');
+  const prior = e.previousPerformance;
+  e.variantId = id;
+  e.previousPerformance = previousPerformance(w, e, history);
+  e.sets.forEach((s, i) => {
+    if (s.done || s.timing || s.needsLogging) return;
+    const old = prior?.sets[setNumber(s, i) ?? -1];
+    // Only refresh untouched suggestions. Keep manual drafts, including incomplete decimals.
+    const next = suggestSet(e, s, i);
+    for (const field of ['weight', 'reps'] as const)
+      if (!s.entered?.[field] && s[field] === (old?.[field] ?? '')) s[field] = next[field];
+    s.variantId = id;
+  });
 }

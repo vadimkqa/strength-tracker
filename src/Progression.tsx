@@ -1,3 +1,4 @@
+import { equipmentKey, performanceKey, equipmentName } from './equipment';
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { Data, Exercise, Workout } from './data';
 import { recordIdentity } from './records';
@@ -16,7 +17,7 @@ import {
   progressionTimeline,
 } from './progression';
 type Change = (fn: (d: Data) => Data) => void;
-const Context = createContext<{ data: Data; change: Change } | null>(null);
+export const WorkoutContext = createContext<{ data: Data; change: Change } | null>(null);
 export function ProgressionProvider({
   data,
   change,
@@ -26,7 +27,7 @@ export function ProgressionProvider({
   change: Change;
   children: ReactNode;
 }) {
-  return <Context.Provider value={{ data, change }}>{children}</Context.Provider>;
+  return <WorkoutContext.Provider value={{ data, change }}>{children}</WorkoutContext.Provider>;
 }
 function sessionName(w: Workout, data: Data) {
   return (
@@ -126,6 +127,16 @@ export function ProgressionSettings({ data, change }: { data: Data; change: Chan
         const e: Exercise = { id: '', name, exerciseKey: meta?.exerciseId, rest: null, sets: [] };
         if (!items.has(recordIdentity(e))) items.set(recordIdentity(e), e);
       }
+  for (const [parent, group] of Object.entries(data.equipment || {})) {
+    const e = items.get(parent);
+    if (!e) continue;
+    for (const v of group.variants)
+      items.set(equipmentKey(parent, v.id), {
+        ...e,
+        variantId: v.id,
+        name: e.name + ' · ' + v.name,
+      });
+  }
   for (const id of Object.keys(data.progressionPreferences?.increments || {}))
     if (!items.has(id))
       items.set(id, { id: '', name: 'Saved exercise', exerciseKey: id, rest: null, sets: [] });
@@ -181,7 +192,7 @@ export function ExerciseProgression({
   workout: Workout;
   exercise: Exercise;
 }) {
-  const context = useContext(Context);
+  const context = useContext(WorkoutContext);
   const suggestion = useMemo(
     () =>
       context?.data.progressionPreferences?.enabled
@@ -192,7 +203,7 @@ export function ExerciseProgression({
   const [message, setMessage] = useState('');
   if (!context || !suggestion) return null;
   const { data, change } = context,
-    id = recordIdentity(e),
+    id = performanceKey(e),
     previous = suggestion.previous;
   const applicable =
     !e.skipped &&
@@ -304,9 +315,9 @@ export function ExerciseProgression({
         </label>
       )}
       <IncrementEditor
-        key={data.progressionPreferences?.increments[id] || 'default'}
+        key={id + ':' + (data.progressionPreferences?.increments[id] || 'default')}
         id={id}
-        name={e.name}
+        name={[e.name, equipmentName(data, e)].filter(Boolean).join(' · ')}
         value={data.progressionPreferences?.increments[id]}
         hint={defaultIncrement(e)}
         change={change}
@@ -329,7 +340,13 @@ export function ProgressionTimeline({
     (r) => workoutIds.includes(r.workoutId),
   );
   if (!data.progressionPreferences?.enabled) return null;
-  const exercise = data.history.flatMap((w) => w.exercises).find((e) => recordIdentity(e) === id);
+  const source = data.history
+    .flatMap((w) => w.exercises)
+    .find((e) => e.sets.some((s) => performanceKey(e, s) === id));
+  const exercise = source && {
+    ...source,
+    variantId: source.sets.find((s) => performanceKey(source, s) === id)?.variantId,
+  };
   return (
     <section className="card progression-timeline" aria-label="Progression timeline">
       <h2>Progression timeline</h2>
@@ -362,9 +379,9 @@ export function ProgressionTimeline({
       </ol>
       {exercise && (
         <IncrementEditor
-          key={data.progressionPreferences?.increments[id] || 'default'}
+          key={id + ':' + (data.progressionPreferences?.increments[id] || 'default')}
           id={id}
-          name={exercise.name}
+          name={[exercise.name, equipmentName(data, exercise)].filter(Boolean).join(' · ')}
           value={data.progressionPreferences?.increments[id]}
           hint={defaultIncrement(exercise)}
           change={change}

@@ -1,3 +1,4 @@
+import { mergeEquipment, validateEquipment, type EquipmentLibrary } from './equipment';
 import {
   assertProgressionPreferences,
   mergeProgressionPreferences,
@@ -22,6 +23,9 @@ import { validDate } from './calendar';
 import { defaultPlan, type Plan } from './templates';
 export const LEGACY_KEY = 'strength-tracker-v1';
 export interface SetEntry {
+  variantId?: string;
+  /** Preserve user edits when refreshing untouched previous-performance suggestions. */
+  entered?: { weight?: boolean; reps?: boolean };
   id?: string;
   skipped?: boolean;
   needsLogging?: boolean;
@@ -32,6 +36,7 @@ export interface SetEntry {
   prescription?: SetPrescription;
 }
 export interface Exercise {
+  variantId?: string;
   /** Optional explicit self-report for this session; invalidated by changed logs or targets. */
   progressionEffort?: { signature: string };
   imageUrl?: string;
@@ -71,6 +76,7 @@ export interface Workout {
   exercises: Exercise[];
 }
 export interface Data {
+  equipment?: EquipmentLibrary;
   progressionPreferences?: ProgressionPreferences;
   prPreferences?: RecordPreferences;
   streak?: StreakState;
@@ -151,6 +157,7 @@ export function parseData(input: unknown): Data {
   assertLibrary(d);
   assertRecordPreferences(d.prPreferences);
   assertProgressionPreferences(d.progressionPreferences);
+  validateEquipment(d);
   if (d.streak !== undefined) assertStreak(d.streak);
   if (
     d.rotation &&
@@ -319,6 +326,7 @@ export function mergeBackup(current: Data, incoming: Data): Data {
     ...current,
     ...incoming,
     ...projection,
+    equipment: mergeEquipment(current.equipment, incoming.equipment),
     prPreferences: mergeRecordPreferences(current.prPreferences, incoming.prPreferences),
     progressionPreferences: mergeProgressionPreferences(
       current.progressionPreferences,
@@ -356,6 +364,7 @@ export function createWorkout(
   now = Date.now(),
   history: Workout[] = [],
   templateInfo?: { displayName: string; cycleWeek: number },
+  equipment?: EquipmentLibrary,
 ): Workout {
   const keys = Object.keys(defaultPlan());
   const key = templateKey(name, week);
@@ -400,6 +409,7 @@ export function createWorkout(
         })),
       },
       history,
+      equipment,
     ),
   );
 }

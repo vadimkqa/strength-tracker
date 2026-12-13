@@ -8,10 +8,13 @@ export function adjustWorkoutInput(
   setId: string | undefined,
   delta: -500 | -250 | 250 | 500,
 ) {
-  const set = w.exercises.find((e) => e.id === exerciseId)?.sets.find((s) => s.id === setId);
+  const exercise = w.exercises.find((e) => e.id === exerciseId);
+  const set = exercise?.sets.find((s) => s.id === setId);
   if (!set) return w;
   const value = adjustWeight(String(set.weight), delta);
   if (value === null) return w;
+  if (exercise?.previousPerformance || exercise?.variantId)
+    set.entered = { ...set.entered, weight: true };
   set.weight = value;
   if (set.done && !validLog(set)) {
     set.done = false;
