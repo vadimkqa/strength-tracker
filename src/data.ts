@@ -56,6 +56,9 @@ export interface Exercise {
   sets: SetEntry[];
 }
 export interface Workout {
+  savedAt?: number;
+  editedAt?: number;
+  notes?: string;
   scheduledFor?: string;
   streakExcluded?: boolean;
   isTest?: boolean;
@@ -109,6 +112,11 @@ function validWorkout(w: unknown): w is Workout {
     typeof x.id === 'string' &&
     typeof x.name === 'string' &&
     typeof x.started === 'number' &&
+    (x.editedAt === undefined ||
+      (Number.isSafeInteger(x.editedAt) &&
+        x.editedAt > 0 &&
+        Number.isFinite(x.savedAt) &&
+        Number.isFinite(x.finished))) &&
     (x.scheduledFor === undefined || validDate(x.scheduledFor)) &&
     Array.isArray(x.exercises) &&
     x.exercises.every(
@@ -278,6 +286,17 @@ export function mergeBackup(current: Data, incoming: Data): Data {
   const history = [...current.history];
   const content = (x: Workout) => JSON.stringify({ ...x, id: '' });
   const append = (w: Workout) => {
+    const index = history.findIndex((x) => x.id === w.id);
+    const resident = history[index];
+    if (
+      resident &&
+      (resident.editedAt || w.editedAt) &&
+      resident.name === w.name &&
+      (resident.savedAt ?? resident.finished) === (w.savedAt ?? w.finished)
+    ) {
+      if ((w.editedAt ?? 0) > (resident.editedAt ?? 0)) history[index] = w;
+      return;
+    }
     if (!history.some((x) => content(x) === content(w))) {
       history.push(
         history.some((x) => x.id === w.id) || current.active?.id === w.id
@@ -288,9 +307,12 @@ export function mergeBackup(current: Data, incoming: Data): Data {
   };
   incoming.history.forEach(append);
   // Never replace a currently running session. Keep a different imported active session in history.
-  const active = current.active || incoming.active;
-  if (current.active && incoming.active && content(current.active) !== content(incoming.active)) {
-    append(incoming.active);
+  const restoredActive = history.some((w) => w.editedAt && w.id === incoming.active?.id)
+    ? null
+    : incoming.active;
+  const active = current.active || restoredActive;
+  if (current.active && restoredActive && content(current.active) !== content(restoredActive)) {
+    append(restoredActive);
   }
   const projection = mergePrograms(current, incoming);
   const streak = mergeStreaks(current.streak, incoming.streak);

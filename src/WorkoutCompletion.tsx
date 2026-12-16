@@ -1,5 +1,6 @@
+import { SavedWorkoutEditor } from './SavedWorkoutEditor';
 import { equipmentName } from './equipment';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Data } from './data';
 import { formatTime } from './data';
 import { workoutCompletion } from './workout-completion';
@@ -13,11 +14,14 @@ export function WorkoutCompletion({
   data,
   id,
   done,
+  save,
 }: {
   data: Data;
   id: string;
   done: () => void;
+  save: (source: Data['history'][number], draft: Data['history'][number]) => Promise<void>;
 }) {
+  const [editing, setEditing] = useState(false);
   const receipt = workoutCompletion(data, id),
     heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -61,7 +65,14 @@ export function WorkoutCompletion({
           <time dateTime={new Date(w.finished!).toISOString()}>{date}</time>
           <span className="completion-intensity">{intensity}</span>
         </p>
+        <button className="history-summary-button" onClick={() => setEditing(true)}>
+          <span aria-hidden="true">✎ </span>Edit Workout
+        </button>
+        {w.notes && <p>{w.notes}</p>}
       </div>
+      {editing && (
+        <SavedWorkoutEditor source={w} data={data} close={() => setEditing(false)} save={save} />
+      )}
       <dl className="completion-stats" aria-label="Workout statistics">
         <div>
           <dt>Duration</dt>

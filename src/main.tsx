@@ -1,3 +1,4 @@
+import { saveCorrection } from './corrections';
 import { equipmentName, exerciseIdentity } from './equipment';
 import { preparePerformance } from './performance';
 import { ProgressionProvider, ProgressionSettings } from './Progression';
@@ -483,6 +484,21 @@ function App() {
           <WorkoutCompletion
             data={savedData}
             id={summary}
+            save={async (source, draft) => {
+              if (importing.current || !current.current) throw Error('A save is already running.');
+              importing.current = true;
+              try {
+                await queue.current;
+                const next = await saveCorrection(current.current, source, draft);
+                automaticKey.current = automaticSelectionKey(next, Date.now());
+                current.current = next;
+                setData(next);
+                acceptSaved(next, false);
+                setError('');
+              } finally {
+                importing.current = false;
+              }
+            }}
             done={() => {
               setSummaryId(null);
               setCelebration(null);
@@ -801,7 +817,8 @@ function App() {
               data.history.map((w, i) => (
                 <section className="card" key={w.id + ':' + i}>
                   <p className="eyebrow">
-                    {new Date(w.started).toLocaleDateString(undefined, {
+                    {new Date(w.finished ?? w.started).toLocaleDateString(undefined, {
+                      timeZone: 'Europe/Vienna',
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',
