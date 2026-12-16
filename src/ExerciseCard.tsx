@@ -2,7 +2,7 @@ import { EquipmentControls } from './EquipmentControls';
 import { equipmentName, performanceKey, recordIdentity, initialVariant } from './equipment';
 import { ExerciseProgression, WorkoutContext } from './Progression';
 import { normalizedWeight, weightDraft, weightValue } from './weight';
-import { advanceSetInput } from './SetInputNavigation';
+import { advanceSetInput, SetEditor, SetInputNavigation } from './SetInputNavigation';
 import { removeLiveSet } from './live-sets';
 import { useState, useContext } from 'react';
 import type { Exercise, Workout } from './data';
@@ -25,6 +25,7 @@ const photos: Record<string, string> = {
 export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
   const [editing, setEditing] = useState(false);
   const context = useContext(WorkoutContext);
+  const { target, edit: editField, dismiss } = useContext(SetEditor);
   const open = cardExpanded(w, e),
     complete = exerciseComplete(w, e),
     running = w.controller?.running?.exerciseId === e.id;
@@ -220,11 +221,14 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                     enterKeyHint={
                       field === 'weight' && index === e.sets.length - 1 ? 'done' : 'next'
                     }
+                    onFocus={(event) =>
+                      editField({ input: event.currentTarget, exerciseId: e.id, setId: s.id! })
+                    }
                     onKeyDown={(event) => {
                       if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
                       event.preventDefault();
                       event.stopPropagation();
-                      advanceSetInput(event.currentTarget);
+                      advanceSetInput(event.currentTarget, dismiss);
                     }}
                     min="0"
                     step={field === 'reps' ? '1' : undefined}
@@ -285,6 +289,9 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                     </svg>
                   )}
                 </button>
+                {open && target?.exerciseId === e.id && target.setId === s.id && (
+                  <SetInputNavigation {...target} dismiss={dismiss} change={change} />
+                )}
                 <div className="set-details">
                   {s.weight !== '' && weightValue(s.weight) === null && (
                     <small className="weight-entry-error" role="status">

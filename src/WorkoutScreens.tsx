@@ -1,7 +1,7 @@
-import { SetInputNavigation } from './SetInputNavigation';
+import { SetEditor, type SetTarget } from './SetInputNavigation';
 import { TimerBubble } from './TimerBubble';
 import { useDndContext } from '@dnd-kit/core';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { Workout } from './data';
 import { findSet, pendingLogs, startSet, stopSet, stopwatch } from './controller';
 interface Props {
@@ -14,14 +14,18 @@ interface Props {
 export function WorkoutScreens({ workout: w, now, change, finish, children }: Props) {
   const { active: sorting } = useDndContext();
   const c = w.controller!;
+  const [target, setTarget] = useState<SetTarget | null>(null);
+  const dismiss = () => setTarget(null);
   const origin = useRef<{ x: number; y: number } | null>(null);
   const busy = useRef(0);
   const swallowClick = useRef(false);
-  const screen = (value: 'exercises' | 'timer') =>
+  const screen = (value: 'exercises' | 'timer') => {
+    dismiss();
     change((w) => {
       w.controller!.screen = value;
       return w;
     });
+  };
   const pointer = c.phase === 'set' ? c.running : c.selected;
   const ex = w.exercises.find((e) => e.id === pointer?.exerciseId);
   const set = findSet(w, pointer);
@@ -47,7 +51,14 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
           event.preventDefault();
           event.stopPropagation();
           swallowClick.current = false;
+          return;
         }
+        // Clear after activation so removing controls cannot move a tap target mid-press.
+        if (
+          event.target instanceof Element &&
+          !event.target.closest('.set-input,.set-input-navigation')
+        )
+          dismiss();
       }}
       onPointerDown={(e) => {
         if (sorting) {
@@ -101,7 +112,6 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
           ))}
         </div>
       </div>
-      {c.screen === 'exercises' && <SetInputNavigation workout={w} change={change} />}
       {pending.length > 0 && (
         <aside className="notice" role="alert">
           Set timing saved. Enter valid weight and positive reps for {pending.length} stopped set
@@ -132,7 +142,9 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
         aria-labelledby={`workout-tab-${c.screen}`}
       >
         {c.screen === 'exercises' ? (
-          children
+          <SetEditor.Provider value={{ target, edit: setTarget, dismiss }}>
+            {children}
+          </SetEditor.Provider>
         ) : (
           <div className="timer-screen">
             <p className="eyebrow" aria-label="Current phase">
