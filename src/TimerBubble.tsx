@@ -50,7 +50,8 @@ export function TimerBubble({ controller, now, save }: Props) {
   const bubble = useRef<HTMLButtonElement>(null),
     safe = useRef<HTMLSpanElement>(null),
     drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
-  const position = controller.bubblePosition || { x: 1, y: 0.35 };
+  // Start in the reserved header space. Always respect a user-dragged position.
+  const position = controller.bubblePosition || { x: 1, y: 0 };
   const [preview, setPreview] = useState<BubblePosition | null>(null),
     [bounds, setBounds] = useState({ left: 8, top: 8, width: 0, height: 0 });
   const [focusRect, setFocusRect] = useState<{

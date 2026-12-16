@@ -651,6 +651,8 @@ function App() {
                           ...(selectedCompletion ? { scheduledFor: selectedCompletion.date } : {}),
                         },
                       }));
+                      // A short home screen may be scrolled past the new timer's header slot.
+                      window.scrollTo({ top: 0, behavior: 'instant' });
                     }}
                   >
                     START WORKOUT <span>→</span>

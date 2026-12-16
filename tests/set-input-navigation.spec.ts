@@ -72,7 +72,7 @@ for (const size of [
     await expect(input(page, 'Weight', 3)).not.toBeFocused();
     await expect(
       page.getByRole('group', { name: 'Set input navigation', exact: true }),
-    ).toHaveCount(1);
+    ).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveAttribute('data-workout-keyboard', 'true');
     const after = await stored(page);
     expect(after.active.controller).toEqual(before.active.controller);
@@ -109,7 +109,7 @@ test('touch fallback keeps direct input focus, adapts to added/removed sets and 
   await expect(next(page)).toHaveAccessibleName('Done entering this exercise');
   await next(page).tap();
   await expect(page.getByRole('group', { name: 'Set input navigation', exact: true })).toHaveCount(
-    1,
+    0,
   );
   await page.getByRole('button', { name: 'Add set to Bench Press', exact: true }).click();
   await expect(input(page, 'Weight', 2)).toHaveAttribute('enterkeyhint', 'next');
@@ -206,7 +206,7 @@ for (const [intensity, count] of [
     }
     await expect(
       page.getByRole('group', { name: 'Set input navigation', exact: true }),
-    ).toHaveCount(1);
+    ).toHaveCount(0);
     const after = await stored(page);
     // Existing blur handling materializes default card-expansion cache entries;
     // assert the visible expansion and every workout/controller behavior separately.

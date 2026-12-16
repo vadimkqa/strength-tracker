@@ -105,7 +105,7 @@ for (const [width, height] of [
     await expect(plus(page)).toHaveCount(0);
     await page.getByRole('button', { name: 'Done editing Bench Press', exact: true }).tap();
     await expect(reps(page, 2)).not.toBeFocused();
-    await expect(page.locator('.set-input-navigation')).toHaveCount(1);
+    await expect(page.locator('.set-input-navigation')).toHaveCount(0);
     await page.evaluate(() => {
       Object.defineProperty(visualViewport!, 'height', { configurable: true, value: innerHeight });
       Object.defineProperty(visualViewport!, 'offsetTop', { configurable: true, value: 0 });
@@ -122,7 +122,7 @@ for (const [width, height] of [
     const done = page.getByRole('button', { name: 'Done entering this exercise', exact: true });
     await done.focus();
     await done.press('Enter');
-    await expect(page.locator('.set-input-navigation')).toHaveCount(1);
+    await expect(page.locator('.set-input-navigation')).toHaveCount(0);
   });
 }
 test('fractional completed sets remain exact in history, PR detail, chart and saved workout receipt', async ({

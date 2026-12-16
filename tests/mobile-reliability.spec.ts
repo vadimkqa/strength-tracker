@@ -115,7 +115,11 @@ for (const size of [
     await expect
       .poll(async () => {
         const r = (await field.boundingBox())!;
-        return r.y + r.height <= size.height - 300 - 8;
+        const buttons = (await page.locator('.set-input-navigation').boundingBox())!;
+        return (
+          r.y + r.height <= size.height - 300 - 8 &&
+          buttons.y + buttons.height <= size.height - 300 - 8
+        );
       })
       .toBe(true);
     await page.getByRole('button', { name: 'Done editing Bench Press', exact: true }).click();

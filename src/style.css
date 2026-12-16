@@ -1855,7 +1855,7 @@ main.active-workout {
   padding: 8px 4px;
   font-size: 16px;
   scroll-margin-top: calc(12px + env(safe-area-inset-top));
-  scroll-margin-bottom: 8px;
+  scroll-margin-bottom: 56px;
 }
 .exercise-card .set-input:focus {
   outline: 0;
@@ -2002,6 +2002,16 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 /* Keep the approved workout title/duration compact without touching the shared brand or home. */
 .active-workout > header {
   margin-bottom: 18px;
+  padding-right: 68px;
+}
+@media (max-width: 360px) {
+  .active-workout > header .brand {
+    gap: 5px;
+  }
+  .active-workout > header .edition {
+    margin-left: 4px;
+    font-size: 9px;
+  }
 }
 .active-workout > .section-title {
   margin: 6px 0;
@@ -3154,51 +3164,58 @@ html[data-workout-keyboard='true'] .live-set-controls button {
   scroll-margin-block: 8px;
 }
 
-/* Ordinary in-page editing strip. No fixed/sticky layer, viewport offsets or transforms. */
+/* Keep adjustments next to their set, in the same grid as its inputs. */
 .set-input-navigation {
   position: static;
-  margin: 8px 0 14px;
-  padding: 0;
-  background: var(--background);
-}
-.set-editing-context {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 28px;
-  color: var(--muted);
-  font-size: 10px;
-}
-.set-editing-context > span {
+  grid-column: 1 / -1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.set-editing-context output {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
 }
 .set-editing-buttons {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.set-input-navigation[data-weight-controls] .set-editing-buttons {
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px;
-  height: 44px;
 }
 .weight-adjustments {
   display: contents;
+}
+@media (max-width: 350px) {
+  .set-input-navigation .set-editing-buttons,
+  .set-input-navigation[data-weight-controls] .set-editing-buttons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .set-editing-buttons > button {
+    grid-column: span 2;
+  }
+  .exercise-card .set-input {
+    scroll-margin-bottom: 104px;
+  }
 }
 .set-input-navigation button {
   min-width: 0;
   min-height: 44px;
   height: 44px;
   padding: 4px 1px;
-  border-color: var(--purple);
-  background: var(--card);
+  border-radius: 9px;
+  background: var(--raised);
+  color: var(--text);
   font-size: 12px;
+  -webkit-user-select: none;
+  user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+.set-editing-buttons > button {
+  background: transparent;
+  color: var(--highlight);
+}
+.set-input-navigation[data-weight-controls] button[data-action='previous'] {
+  font-size: 18px;
+}
+.set-input-navigation button:active {
+  border-color: var(--highlight);
 }
 .set-input-navigation button:focus-visible {
   outline-offset: -3px;
