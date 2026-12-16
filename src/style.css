@@ -2002,6 +2002,16 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 /* Keep the approved workout title/duration compact without touching the shared brand or home. */
 .active-workout > header {
   margin-bottom: 18px;
+  padding-right: 68px;
+}
+@media (max-width: 360px) {
+  .active-workout > header .brand {
+    gap: 5px;
+  }
+  .active-workout > header .edition {
+    margin-left: 4px;
+    font-size: 9px;
+  }
 }
 .active-workout > .section-title {
   margin: 6px 0;

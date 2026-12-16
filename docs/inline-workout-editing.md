@@ -9,7 +9,7 @@ The previous design kept the buttons at the top even as the label changed to a d
 - The four quarter- and half-kilogram controls appear for weight. Reps shows navigation only. Previous and Next follow visible inputs inside this exercise, with Done at the last weight. Enter follows the same order.
 - Touchstart cancels default button focus and applies one change immediately through the existing integer-gram update. Touchend suppresses native activation without applying a second change. Mouse and keyboard activation remain supported.
 - An adjustment leaves a focused input alone. During the existing brief keyboard dismissal delay, recovery uses `focus({ preventScroll: true })`. Once dismissal has settled, the same row can still be adjusted without requesting keyboard focus. Explicit in-app Done and clicks elsewhere in the workout clear the controls.
-- The row scrolls with the exercise. CSS scroll margins allow room for the controls during native focus scrolling. There are no viewport listeners or scripted scroll commands for placing them.
+- The row scrolls with the exercise. CSS scroll margins allow room for the controls during native focus scrolling. If the layout viewport itself shrinks and clips the focused row, scroll just enough to expose the controls. Visual viewport panning and repeated resize events with unchanged layout height do not trigger this correction. The timer starts in reserved header space and keeps any saved drag position.
 
 ## Verification
 

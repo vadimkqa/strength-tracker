@@ -96,6 +96,9 @@ for (const [width, height] of [
       Object.defineProperty(navigator, 'standalone', { configurable: true, value: true }),
     );
     const d = await beginCards(page);
+    const bubble = (await page.locator('.timer-bubble').boundingBox())!;
+    const add = (await page.getByRole('button', { name: '+ Add', exact: true }).boundingBox())!;
+    expect(bubble.y + bubble.height).toBeLessThanOrEqual(add.y);
     await field(page).fill('0.125');
     for (const button of await strip(page).getByRole('button').all()) {
       const bounds = (await button.boundingBox())!;
