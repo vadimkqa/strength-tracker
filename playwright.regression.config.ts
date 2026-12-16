@@ -10,6 +10,7 @@ export default defineConfig({
           '**/universal-import.spec.ts',
           '**/progression.spec.ts',
           '**/equipment.spec.ts',
+          '**/saved-editor.spec.ts',
           '**/set-input-navigation.spec.ts',
           '**/carousel-completion.spec.ts',
           '**/records.spec.ts',
