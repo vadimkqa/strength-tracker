@@ -107,8 +107,8 @@ for (const size of [
     expect(
       await page
         .getByRole('navigation', { name: 'Main navigation' })
-        .evaluate((e) => getComputedStyle(e).bottom),
-    ).toBe('0px');
+        .evaluate((e) => innerHeight - e.getBoundingClientRect().bottom),
+    ).toBeCloseTo(0, 0);
     // The layout-viewport-resizing keyboard model must work without deriving another offset.
     await field.focus();
     await viewport(page, size.height - 300, 0, size.height - 300);
@@ -285,6 +285,7 @@ test('navigation and workout action stay anchored through scrolling, tabs and re
       const box = (await nav.boundingBox())!;
       expect(box.y + box.height).toBeCloseTo(874, 0);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      expect(await page.evaluate(() => document.body.scrollHeight)).toBe(874);
       if (tab === 'Train') {
         const action = (await page.locator('.workout-floating-action').boundingBox())!;
         expect(box.y - action.y - action.height).toBeCloseTo(12, 0);
