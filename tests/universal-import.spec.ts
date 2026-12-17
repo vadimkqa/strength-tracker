@@ -342,7 +342,12 @@ test('real girlfriend Pages plan previews one week, two workouts and exact targe
   await expect(preview.getByText(/I reviewed this section/)).toHaveCount(0);
   await preview.scrollIntoViewIfNeeded();
   await preview.evaluate((el) =>
-    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16),
+    document
+      .querySelector('.page-scroll')!
+      .scrollTo(
+        0,
+        el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop - 16,
+      ),
   );
   await page.screenshot({ path: 'test-results/girlfriend-plan-iphone.png' });
   await preview.getByText('Plan notes', { exact: true }).click();
@@ -357,7 +362,14 @@ test('real girlfriend Pages plan previews one week, two workouts and exact targe
   await preview
     .locator('.review-exercise')
     .first()
-    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16));
+    .evaluate((el) =>
+      document
+        .querySelector('.page-scroll')!
+        .scrollTo(
+          0,
+          el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop - 16,
+        ),
+    );
   await page.screenshot({ path: 'test-results/girlfriend-leg-prescriptions-iphone.png' });
   await preview.locator('.review-exercise > summary').first().click();
   const legPress = preview.locator('.review-exercise').first();
@@ -376,7 +388,12 @@ test('real girlfriend Pages plan previews one week, two workouts and exact targe
   await expect(preview.locator('.review-exercise')).toHaveCount(6);
   await expect(preview).toContainText('T-bar Row (chest supported)');
   await preview.evaluate((el) =>
-    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16),
+    document
+      .querySelector('.page-scroll')!
+      .scrollTo(
+        0,
+        el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop - 16,
+      ),
   );
   await page.screenshot({ path: 'test-results/girlfriend-upper-iphone.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

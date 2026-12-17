@@ -108,6 +108,16 @@ function prepareAddedExercise(w: Workout, name: string, data: Data) {
   return preparePerformance({ ...w, exercises: [exercise] }, data.history, data.equipment)
     .exercises[0];
 }
+function Page(props: React.ComponentProps<'main'>) {
+  return (
+    <div className="page-frame">
+      <div className="page-scroll">
+        <main {...props} />
+      </div>
+    </div>
+  );
+}
+
 function App() {
   useKeyboardViewport();
   const [data, setData] = useState<Data | null>(null),
@@ -233,7 +243,7 @@ function App() {
     setSummaryId(null);
     setRecordView('streak');
     setTab('PRs');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
   }
   function change(fn: (d: Data) => Data) {
     if (!current.current || importing.current) return;
@@ -418,7 +428,7 @@ function App() {
   const celebratingSecret = celebration === 'secret' && secretUnlocked(streakReport?.longest || 0);
   return (
     <>
-      <main
+      <Page
         inert={restoring || finishing}
         className={
           summary
@@ -668,7 +678,9 @@ function App() {
                         },
                       }));
                       // A short home screen may be scrolled past the new timer's header slot.
-                      window.scrollTo({ top: 0, behavior: 'instant' });
+                      document
+                        .querySelector('.page-scroll')
+                        ?.scrollTo({ top: 0, behavior: 'instant' });
                     }}
                   >
                     START WORKOUT <span>→</span>
@@ -1014,7 +1026,7 @@ function App() {
                 ? 'Check saving status above'
                 : 'Saved on this device'}
         </p>
-      </main>
+      </Page>
       {finishing && (
         <div className="completion-saving" role="status">
           Saving your workout…
@@ -1034,6 +1046,7 @@ function App() {
             disabled={finishing}
             onClick={() => {
               setSummaryId(null);
+              document.querySelector('.page-scroll')?.scrollTo(0, 0);
               setTab(t);
             }}
           >

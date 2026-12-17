@@ -93,6 +93,6 @@ test('editing uses native document flow instead of moving fixed chrome by a keyb
   expect(
     await page
       .getByRole('navigation', { name: 'Main navigation' })
-      .evaluate((e) => getComputedStyle(e).bottom),
-  ).toBe('0px');
+      .evaluate((e) => innerHeight - e.getBoundingClientRect().bottom),
+  ).toBeCloseTo(0, 0);
 });

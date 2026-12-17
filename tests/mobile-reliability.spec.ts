@@ -107,8 +107,8 @@ for (const size of [
     expect(
       await page
         .getByRole('navigation', { name: 'Main navigation' })
-        .evaluate((e) => getComputedStyle(e).bottom),
-    ).toBe('0px');
+        .evaluate((e) => innerHeight - e.getBoundingClientRect().bottom),
+    ).toBeCloseTo(0, 0);
     // The layout-viewport-resizing keyboard model must work without deriving another offset.
     await field.focus();
     await viewport(page, size.height - 300, 0, size.height - 300);
@@ -254,4 +254,59 @@ test('running set survives editing, background return and a subsequent exercise 
   );
   await page.reload();
   expect((await stored(page)).active).toEqual(after.active);
+});
+
+test('navigation and workout action stay anchored through scrolling, tabs and resume', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await beginCards(page);
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const scroller = page.locator('.page-scroll');
+  await page.addStyleTag({
+    content: 'nav[aria-label="Main navigation"]{padding-bottom:44px} main {min-height:1800px}',
+  });
+  for (const tab of ['Train', 'Progress', 'PRs', 'Settings', 'Train']) {
+    await nav.getByRole('button', { name: tab, exact: true }).click();
+    await expect(nav.getByRole('button', { name: tab, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    for (const y of [0, 320, 9000, 120]) {
+      const offset = await scroller.evaluate((el, y) => {
+        el.scrollTop = y;
+        return el.scrollTop;
+      }, y);
+      if (y) expect(offset).toBeGreaterThan(0);
+      await page.evaluate(
+        () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+      );
+      const box = (await nav.boundingBox())!;
+      expect(box.y + box.height).toBeCloseTo(874, 0);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      expect(await page.evaluate(() => document.body.scrollHeight)).toBe(874);
+      if (tab === 'Train') {
+        const action = (await page.locator('.workout-floating-action').boundingBox())!;
+        expect(box.y - action.y - action.height).toBeCloseTo(12, 0);
+      }
+    }
+  }
+  for (let i = 0; i < 2; i++) {
+    const field = page.locator('.set-input').first();
+    await field.focus();
+    await expect(nav).toBeHidden();
+    await viewport(page, 435, 65);
+    await field.blur();
+    await viewport(page, 874);
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('pageshow'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(nav).toBeVisible();
+    const box = (await nav.boundingBox())!,
+      action = (await page.locator('.workout-floating-action').boundingBox())!;
+    expect(box.y + box.height).toBeCloseTo(874, 0);
+    expect(box.y - action.y - action.height).toBeCloseTo(12, 0);
+  }
 });

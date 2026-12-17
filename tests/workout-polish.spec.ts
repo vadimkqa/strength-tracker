@@ -56,7 +56,7 @@ test('bubble drags without switching screens and position survives scroll, scree
   const moved = await bubble.boundingBox();
   expect(moved!.x).toBeLessThan(before!.x - 100);
   await expect(page.locator('.save-status')).toHaveText('Saved on this device');
-  await page.evaluate(() => scrollBy(0, 350));
+  await page.evaluate(() => document.querySelector('.page-scroll')!.scrollBy(0, 350));
   const scrolled = await bubble.boundingBox();
   expect(scrolled!.x).toBeCloseTo(moved!.x, 0);
   expect(scrolled!.y).toBeCloseTo(moved!.y, 0);

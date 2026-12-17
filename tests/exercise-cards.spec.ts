@@ -20,7 +20,7 @@ test('completed exercise collapses green, next opens, completed edits survive re
   expect(d.active.exercises[0].sets[0].done).toBe(false);
   const bubble = page.getByRole('button', { name: 'Move floating timer', exact: true });
   for (let i = 0; i < 30; i++) await bubble.press('ArrowDown');
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTo(0, 0));
   await page.screenshot({
     path: 'test-results/exercise-expanded-review.png',
     animations: 'disabled',
@@ -46,7 +46,7 @@ test('completed exercise collapses green, next opens, completed edits survive re
   await expect(
     second.getByRole('button', { name: 'Collapse Chest Dip', exact: true }),
   ).toHaveAttribute('aria-expanded', 'true');
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTo(0, 0));
   await page.screenshot({
     path: 'test-results/exercise-completed-next-open.png',
     animations: 'disabled',
