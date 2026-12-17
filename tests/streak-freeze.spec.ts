@@ -15,7 +15,15 @@ const scrollTo = (page: Page, selector: string) =>
   page
     .locator(selector)
     .evaluate((el) =>
-      window.scrollTo(0, Math.max(0, window.scrollY + el.getBoundingClientRect().top - 16)),
+      document
+        .querySelector('.page-scroll')!
+        .scrollTo(
+          0,
+          Math.max(
+            0,
+            document.querySelector('.page-scroll')!.scrollTop + el.getBoundingClientRect().top - 16,
+          ),
+        ),
     );
 
 test('selects and highlights an inclusive range across months, shows partial weeks, and waits for confirmation', async ({

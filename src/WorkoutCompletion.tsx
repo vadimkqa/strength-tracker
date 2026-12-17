@@ -25,7 +25,7 @@ export function WorkoutCompletion({
   const receipt = workoutCompletion(data, id),
     heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
     heading.current?.focus({ preventScroll: true });
   }, [id]);
   if (!receipt) return null;

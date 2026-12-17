@@ -37,7 +37,7 @@ for (const [width, height] of [
       els.map((e) => ({ x: e.getBoundingClientRect().x, width: e.getBoundingClientRect().width })),
     );
     const field = page.getByLabel('Weight Bench Press set 1', { exact: true });
-    await page.evaluate(() => scrollBy(0, 40));
+    await page.evaluate(() => document.querySelector('.page-scroll')!.scrollBy(0, 40));
     // Resize the real browser viewport, so native focus scrolling can run. Merely overriding
     // visualViewport.height does not emulate native keyboard occlusion or automatic scrolling.
     await page.setViewportSize({ width, height: height - 300 });
@@ -63,10 +63,16 @@ for (const [width, height] of [
       })
       .toBe(true);
     await field.fill('67.5');
-    const scroll = await page.evaluate(() => scrollY);
+    const scroll = await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop);
     await page.getByLabel('Reps Bench Press set 1', { exact: true }).fill('9');
-    expect(await page.evaluate(() => Math.abs(scrollY))).toBeGreaterThan(0);
-    expect(Math.abs((await page.evaluate(() => scrollY)) - scroll)).toBeLessThan(60);
+    expect(
+      await page.evaluate(() => Math.abs(document.querySelector('.page-scroll')!.scrollTop)),
+    ).toBeGreaterThan(0);
+    expect(
+      Math.abs(
+        (await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop)) - scroll,
+      ),
+    ).toBeLessThan(60);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -106,7 +112,7 @@ for (const [width, height] of [
       .toBe(0);
     await header.evaluate((e) => e.scrollIntoView({ block: 'start' }));
     const top = (await header.boundingBox())!.y;
-    await page.evaluate(() => scrollBy(0, 100));
+    await page.evaluate(() => document.querySelector('.page-scroll')!.scrollBy(0, 100));
     expect((await header.boundingBox())!.y).toBeLessThan(top - 30);
     await first
       .locator('.exercise-toggle')
@@ -122,7 +128,7 @@ for (const [width, height] of [
     await page.getByRole('tab', { name: 'EXERCISES', exact: true }).click();
     await expect(field).toHaveValue('67.5');
     await stored(page);
-    await page.evaluate(() => scrollTo(0, 0));
+    await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTo(0, 0));
     await page.screenshot({ path: `test-results/exercise-expanded-${width}.png`, fullPage: true });
   });
 }

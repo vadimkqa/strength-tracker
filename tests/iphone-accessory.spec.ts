@@ -150,11 +150,13 @@ test('viewport events issue no scroll commands, offsets, portals or toolbar focu
   const before = await strip(page).boundingBox();
   await page.evaluate(() => {
     (window as any).__scrollCommands = 0;
-    (window as any).__originalScrollBy = window.scrollBy.bind(window);
-    window.scrollBy = () => {
+    (window as any).__originalScrollBy = document
+      .querySelector('.page-scroll')!
+      .scrollBy.bind(document.querySelector('.page-scroll')!);
+    document.querySelector('.page-scroll')!.scrollBy = () => {
       (window as any).__scrollCommands++;
     };
-    window.scrollTo = () => {
+    document.querySelector('.page-scroll')!.scrollTo = () => {
       (window as any).__scrollCommands++;
     };
     HTMLElement.prototype.scrollIntoView = () => {
@@ -174,12 +176,15 @@ test('viewport events issue no scroll commands, offsets, portals or toolbar focu
   const after = (await strip(page).boundingBox())!;
   expect(after.x).toBe(before!.x);
   expect(after.y).toBe(before!.y);
-  const docTop = await strip(page).evaluate((el) => el.getBoundingClientRect().top + scrollY);
-  await page.evaluate(() => (window as any).__originalScrollBy(0, 40));
-  expect(await strip(page).evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBeCloseTo(
-    docTop,
-    1,
+  const docTop = await strip(page).evaluate(
+    (el) => el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop,
   );
+  await page.evaluate(() => (window as any).__originalScrollBy(0, 40));
+  expect(
+    await strip(page).evaluate(
+      (el) => el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop,
+    ),
+  ).toBeCloseTo(docTop, 1);
   await field(page).evaluate((el) => el.blur());
   expect(await strip(page).evaluate((el) => el === (window as any).__strip)).toBe(true);
   await plus(page).tap();
@@ -268,11 +273,11 @@ test('adjusting after native keyboard dismissal leaves focus and scroll alone', 
   await field(page).evaluate((el) => el.blur());
   await expect(page.locator('html')).not.toHaveAttribute('data-workout-keyboard', 'true');
   await plus(page).scrollIntoViewIfNeeded();
-  const top = await page.evaluate(() => scrollY);
+  const top = await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop);
   await plus(page).tap();
   await expect(field(page)).toHaveValue('25.75');
   await expect(field(page)).not.toBeFocused();
-  expect(await page.evaluate(() => scrollY)).toBe(top);
+  expect(await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop)).toBe(top);
 });
 test('iPhone-sized normal-flow preview at 25.5 kg (not a native keyboard capture)', async ({
   page,

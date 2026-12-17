@@ -20,7 +20,7 @@ export function useKeyboardViewport() {
       const controls = field.closest('[data-set-id]')?.querySelector('.set-input-navigation');
       const bottom = (controls || field).getBoundingClientRect().bottom;
       if (bottom > layoutHeight - 8 && field.getBoundingClientRect().top >= 0)
-        window.scrollBy(0, Math.ceil(bottom - layoutHeight + 8));
+        field.closest('.page-scroll')?.scrollBy(0, Math.ceil(bottom - layoutHeight + 8));
     };
     const update = () => {
       clearTimeout(release);

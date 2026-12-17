@@ -41,7 +41,7 @@ test('iPhone long press reorders, preserves entered data, expansion and plans af
   await page.getByRole('spinbutton', { name: 'Reps Bench Press set 1', exact: true }).fill('9');
   await page.getByRole('button', { name: 'Collapse Bench Press', exact: true }).click();
   const before = await stored(page);
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTo(0, 0));
   await touchDrag(page, 'Face Pull', 'Bench Press', '/tmp/reorder-drag-iphone.png');
   await expect.poll(() => names(page)).toEqual(['Face Pull', 'Bench Press', 'Chest Dip']);
   const after = await stored(page);
@@ -200,10 +200,14 @@ for (const viewport of [
       });
       await page.waitForTimeout(20);
     }
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(150);
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop))
+      .toBeGreaterThan(150);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(async () => (await names(page)).indexOf('Bench Press')).toBeGreaterThan(1);
-    const scrollAtBottom = await page.evaluate(() => scrollY);
+    const scrollAtBottom = await page.evaluate(
+      () => document.querySelector('.page-scroll')!.scrollTop,
+    );
     const visibleTitle = await page.locator('.exercise-toggle').evaluateAll((els) =>
       els.findIndex((el) => {
         const r = el.getBoundingClientRect();
@@ -226,11 +230,15 @@ for (const viewport of [
       });
       await page.waitForTimeout(20);
     }
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(scrollAtBottom - 30);
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop))
+      .toBeLessThan(scrollAtBottom - 30);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const before = await names(page);
-    await page.evaluate(() => scrollTo(0, 0));
-    const scrollBefore = await page.evaluate(() => scrollY);
+    await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTo(0, 0));
+    const scrollBefore = await page.evaluate(
+      () => document.querySelector('.page-scroll')!.scrollTop,
+    );
     box = await page.locator('.exercise-toggle').first().boundingBox();
     await cdp.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
@@ -246,7 +254,9 @@ for (const viewport of [
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect(page.locator('.exercise-dragging')).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrollBefore + 20);
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop))
+      .toBeGreaterThan(scrollBefore + 20);
     expect(await names(page)).toEqual(before);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

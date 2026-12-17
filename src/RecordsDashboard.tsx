@@ -245,7 +245,7 @@ function Detail({
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    document.querySelector('.page-scroll')?.scrollTo(0, 0);
   }, []);
   const first = record.history[0],
     last = record.history.at(-1)!,

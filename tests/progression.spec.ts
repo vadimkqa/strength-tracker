@@ -152,7 +152,14 @@ test('settings opt-out hides suggestions; timeline uses real sessions and manual
   await page
     .locator('.exercise-card')
     .first()
-    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 16));
+    .evaluate((el) =>
+      document
+        .querySelector('.page-scroll')!
+        .scrollTo(
+          0,
+          el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop - 16,
+        ),
+    );
   const bubble = page.getByRole('button', { name: 'Move floating timer', exact: true });
   for (let i = 0; i < 20; i++) await bubble.press('ArrowDown');
   await page.screenshot({ path: 'test-results/progression-exercise-iphone.png' });
@@ -166,10 +173,22 @@ test('settings opt-out hides suggestions; timeline uses real sessions and manual
   ).toBeVisible();
   await page
     .getByRole('region', { name: 'Exercise progress chart', exact: true })
-    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 16));
+    .evaluate((el) =>
+      document
+        .querySelector('.page-scroll')!
+        .scrollTo(
+          0,
+          el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop - 16,
+        ),
+    );
   await page.screenshot({ path: 'test-results/progression-chart-iphone.png' });
   await timeline.evaluate((el) =>
-    window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 16),
+    document
+      .querySelector('.page-scroll')!
+      .scrollTo(
+        0,
+        el.getBoundingClientRect().top + document.querySelector('.page-scroll')!.scrollTop - 16,
+      ),
   );
   await page.screenshot({ path: 'test-results/progression-detail-iphone.png' });
   await page.getByRole('button', { name: 'Settings', exact: true }).click();

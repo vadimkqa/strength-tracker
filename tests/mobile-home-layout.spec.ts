@@ -103,7 +103,11 @@ test('short dynamic viewport can scroll the Start control above safe-area padded
       'nav[aria-label="Main navigation"]{padding-bottom:44px}main.home-screen{padding-bottom:144px}',
   });
   await page.getByRole('button', { name: /^START WORKOUT/ }).waitFor({ state: 'visible' });
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(() =>
+    document
+      .querySelector('.page-scroll')!
+      .scrollTo(0, document.querySelector('.page-scroll')!.scrollHeight),
+  );
   const start = page.getByRole('button', { name: /^START WORKOUT/ }),
     r = await start.boundingBox(),
     nav = await page.getByRole('navigation', { name: 'Main navigation' }).boundingBox();
@@ -149,7 +153,7 @@ test('in-card controls do not initiate dragging or keyboard card navigation; sho
     clientY: 300,
   });
   await expect(front).toHaveAttribute('aria-label', 'Bench Day');
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTo(0, 0));
   const cdp = await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
@@ -161,7 +165,9 @@ test('in-card controls do not initiate dragging or keyboard card navigation; sho
       touchPoints: [{ x: 160, y: 350 - i * 24 }],
     });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(40);
+  await expect
+    .poll(() => page.evaluate(() => document.querySelector('.page-scroll')!.scrollTop))
+    .toBeGreaterThan(40);
   await expect(front).toHaveAttribute('aria-label', 'Bench Day');
   const start = page.getByRole('button', { name: 'START WORKOUT' });
   await start.scrollIntoViewIfNeeded();

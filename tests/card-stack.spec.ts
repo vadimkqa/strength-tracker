@@ -20,7 +20,11 @@ test('layered mobile cards show rotation metadata, side taps select the front wo
   await expect(front.locator('.stack-intensity')).toHaveText('HEAVY');
   await expect(page.locator('.stack-previous')).toHaveCount(1);
   await expect(page.locator('.stack-next')).toHaveCount(1);
-  await page.evaluate(() => scrollTo(0, document.body.scrollHeight - innerHeight));
+  await page.evaluate(() =>
+    document
+      .querySelector('.page-scroll')!
+      .scrollTo(0, document.querySelector('.page-scroll')!.scrollHeight),
+  );
   await page.screenshot({ path: 'test-results/playing-card-home-rotation.png' });
   await page.locator('.playing-stack').scrollIntoViewIfNeeded();
   const next = await page.locator('.stack-next').boundingBox();

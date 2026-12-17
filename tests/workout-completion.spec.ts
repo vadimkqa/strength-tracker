@@ -94,7 +94,7 @@ for (const viewport of [
       });
       await page.locator('.completion-done').scrollIntoViewIfNeeded();
       await page.screenshot({ path: '/tmp/workout-completion-streak.png', animations: 'disabled' });
-      await page.evaluate(() => scrollTo(0, 0));
+      await page.evaluate(() => document.querySelector('.page-scroll')!.scrollTo(0, 0));
     }
     await page.locator('.completion-exercises summary').click();
     await expect(page.locator('.completion-exercise-list')).toContainText('65 kg × 8');
