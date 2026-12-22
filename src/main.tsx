@@ -889,7 +889,17 @@ function App() {
                 <span>WORKOUTS</span>
               </section>
               <section className="card">
-                <strong>{data.history.reduce((n, w) => n + workoutStatistics(w).sets, 0)}</strong>
+                <strong>
+                  {data.history.reduce(
+                    (n, w) =>
+                      n +
+                      w.exercises.reduce(
+                        (n, e) => n + e.sets.filter((s) => loggedSet(e, s)).length,
+                        0,
+                      ),
+                    0,
+                  )}
+                </strong>
                 <span>SETS COMPLETED</span>
               </section>
             </div>

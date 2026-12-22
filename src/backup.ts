@@ -190,11 +190,13 @@ export async function createDatabaseBackup(
 }
 export function backupFile(backup: DatabaseBackup) {
   const text = JSON.stringify(backup, null, 2);
-  if (new Blob([text]).size > MAX_BACKUP_BYTES) throw Error('Backup exceeds 100 MB.');
-  return new File([text], BACKUP_FILENAME, {
+  const file = new File([text], BACKUP_FILENAME, {
     type: 'application/json',
     lastModified: Date.parse(backup.exportedAt),
   });
+  // Measure the file itself: encoding years of history a second time stalls the page.
+  if (file.size > MAX_BACKUP_BYTES) throw Error('Backup exceeds 100 MB.');
+  return file;
 }
 /** No state or archive is erased. Incoming archive key collisions receive new auto-increment keys. */
 export async function restoreDatabaseBackup(
