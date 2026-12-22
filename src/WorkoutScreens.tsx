@@ -19,6 +19,10 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
   const origin = useRef<{ x: number; y: number } | null>(null);
   const busy = useRef(0);
   const swallowClick = useRef(false);
+  // Slide only between tabs: the page transition already covers opening the workout.
+  const opened = useRef(c.screen);
+  const switched = useRef(false);
+  if (c.screen !== opened.current) switched.current = true;
   const screen = (value: 'exercises' | 'timer') => {
     dismiss();
     change((w) => {
@@ -136,7 +140,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
       )}
       <section
         key={c.screen}
-        className="workout-panel"
+        className={`workout-panel ${switched.current ? 'switched' : ''}`}
         role="tabpanel"
         id={`workout-panel-${c.screen}`}
         aria-labelledby={`workout-tab-${c.screen}`}
