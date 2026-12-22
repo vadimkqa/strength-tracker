@@ -12,7 +12,7 @@ for (const [width, height] of [
     await expect(page.locator('nav')).toHaveCSS('background-color', 'rgb(16, 17, 20)');
     await expect(page.locator('.primary').first()).toHaveCSS(
       'background-color',
-      'rgb(166, 149, 194)',
+      'rgb(166, 120, 255)',
     );
     await expect(page.locator('.primary').first()).toHaveCSS('color', 'rgb(16, 17, 20)');
     await expect(page.locator('.stack-front')).toHaveCSS('box-shadow', 'none');
