@@ -5,21 +5,21 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #f0eff2;
+  color: #f7f5ff;
   background: #101114;
   font-synthesis: none;
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
   color-scheme: dark;
-  --text: #f0eff2;
+  --text: #f7f5ff;
   --background: #101114;
-  --border: #33313a;
-  --completed: #83af9b;
-  --card: #1b1c21;
-  --raised: #24252b;
-  --purple: #a695c2;
-  --highlight: #a695c2;
-  --muted: #9996a2;
+  --border: #35324f;
+  --completed: #3ee6a8;
+  --card: #191926;
+  --raised: #242438;
+  --purple: #a678ff;
+  --highlight: #a678ff;
+  --muted: #a9a6c4;
 }
 * {
   box-sizing: border-box;
@@ -58,7 +58,7 @@ select {
 }
 button {
   cursor: pointer;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   color: inherit;
   background: var(--raised);
   border-radius: 12px;
@@ -110,7 +110,7 @@ header {
   border-radius: 10px;
 }
 .brand-owner {
-  color: #f0eff2;
+  color: #f7f5ff;
   font-size: clamp(9px, 2.6vw, 11px);
   font-weight: 500;
   letter-spacing: clamp(1.5px, 0.48vw, 2.3px);
@@ -126,7 +126,7 @@ header {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  color: #f0eff2;
+  color: #f7f5ff;
   font-size: clamp(9px, 2.6vw, 11px);
   font-weight: 600;
   letter-spacing: clamp(1.5px, 0.48vw, 2.3px);
@@ -235,19 +235,19 @@ h3 {
   scroll-snap-stop: always;
   flex: 0 0 calc(100% - 20px);
   background: var(--card);
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 20px;
   overflow: hidden;
   min-width: 0;
 }
 .workout-card.selected {
-  border-color: #33313a;
+  border-color: #35324f;
 }
 .photo {
   height: 220px;
   position: relative;
   overflow: hidden;
-  background: #1b1c21;
+  background: #191926;
 }
 .photo img {
   width: 100%;
@@ -270,7 +270,7 @@ h3 {
 }
 .photo-number span {
   font-size: 8px;
-  color: #f0eff2;
+  color: #f7f5ff;
   margin-left: 6px;
 }
 .card-caption {
@@ -287,7 +287,7 @@ h3 {
   margin-bottom: 22px;
 }
 .card-footer {
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   padding-top: 14px;
   display: flex;
   justify-content: space-between;
@@ -318,7 +318,7 @@ h3 {
   background: var(--card);
   padding: 4px;
   border-radius: 12px;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
 }
 .segmented button {
   border: 0;
@@ -332,9 +332,9 @@ h3 {
   letter-spacing: 1px;
 }
 .segmented .chosen {
-  background: #302b39;
-  color: #f0eff2;
-  box-shadow: inset 0 0 0 1px #a695c2;
+  background: #32245c;
+  color: #f7f5ff;
+  box-shadow: inset 0 0 0 1px #a678ff;
 }
 .primary {
   background: var(--purple);
@@ -344,7 +344,7 @@ h3 {
   font-weight: 650;
 }
 .primary:hover {
-  background: #302b39;
+  background: #32245c;
 }
 .full {
   width: 100%;
@@ -388,7 +388,7 @@ h3 {
   width: 6px;
   height: 6px;
   border-radius: 5px;
-  background: #302b39;
+  background: #32245c;
 }
 .pagination button.selected:after {
   width: 22px;
@@ -397,14 +397,14 @@ h3 {
 }
 .footnote {
   text-align: center;
-  color: #9996a2;
+  color: #a9a6c4;
   font-size: 10px;
   letter-spacing: 0.3px;
   margin: 16px 0 0;
 }
 .card {
   background: var(--card);
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 17px;
   padding: 20px;
   margin: 14px 0;
@@ -483,7 +483,7 @@ h3 {
 }
 input,
 select {
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   background: #101114;
   color: var(--text);
   border-radius: 9px;
@@ -510,10 +510,10 @@ input::-webkit-inner-spin-button {
 }
 .setrow.done input {
   color: var(--muted);
-  background: #1b1c21;
+  background: #191926;
 }
 .set-adjust {
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   padding-top: 14px;
   margin-top: 15px;
   display: flex;
@@ -532,8 +532,8 @@ input::-webkit-inner-spin-button {
 }
 .danger {
   background: transparent;
-  color: #d6a6bf;
-  border-color: #4b2d40;
+  color: #ff7aa8;
+  border-color: #5c2140;
   font-size: 12px;
   margin-top: 12px;
 }
@@ -587,7 +587,7 @@ input::-webkit-inner-spin-button {
 }
 details {
   margin-top: 16px;
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   padding-top: 15px;
 }
 summary {
@@ -597,7 +597,7 @@ summary {
   min-height: 30px;
 }
 .history-ex {
-  border-bottom: 1px solid #33313a;
+  border-bottom: 1px solid #35324f;
   padding: 14px 0 4px;
 }
 .history-ex b {
@@ -616,7 +616,7 @@ label {
   align-items: center;
   gap: 12px;
   padding: 16px 0;
-  border-bottom: 1px solid #33313a;
+  border-bottom: 1px solid #35324f;
 }
 .plan-row:last-child {
   border: 0;
@@ -641,7 +641,7 @@ label {
   display: block;
   text-align: center;
   background: var(--raised);
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 12px;
   padding: 15px;
   font-size: 12px;
@@ -654,14 +654,14 @@ input[type='file'] {
   padding: 8px;
 }
 .save-status {
-  color: #9996a2;
+  color: #a9a6c4;
   font-size: 10px;
   text-align: center;
   margin: 20px 0 0;
 }
 .notice {
-  border: 1px solid #775466;
-  background: #1b1c21;
+  border: 1px solid #a8436e;
+  background: #191926;
   border-radius: 12px;
   padding: 16px;
   font-size: 12px;
@@ -678,7 +678,7 @@ nav {
   justify-content: center;
   gap: 0;
   background: #101114;
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   z-index: 5;
 }
@@ -693,7 +693,7 @@ nav button {
   border: 0;
   border-radius: 10px;
   padding: 8px;
-  color: #9996a2;
+  color: #a9a6c4;
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.2px;
@@ -709,7 +709,7 @@ nav button.active {
   color: var(--highlight);
 }
 nav button.active svg {
-  filter: drop-shadow(0 0 5px #a695c230);
+  filter: drop-shadow(0 0 5px #a678ff30);
 }
 @media (min-width: 700px) {
   main {
@@ -839,7 +839,7 @@ nav button.active svg {
 }
 .carousel-shell .workout-card.selected {
   opacity: 1;
-  border-color: #a695c2;
+  border-color: #a678ff;
 }
 .carousel-shell .photo img {
   filter: saturate(0.55) brightness(0.83);
@@ -860,7 +860,7 @@ nav button.active svg {
   min-width: 44px;
   padding: 6px 10px;
   background: transparent;
-  border-color: #33313a;
+  border-color: #35324f;
   font-size: 20px;
   line-height: 1;
 }
@@ -876,8 +876,8 @@ textarea {
   min-width: 0;
   resize: vertical;
   background: #101114;
-  border: 1px solid #33313a;
-  color: #f0eff2;
+  border: 1px solid #35324f;
+  color: #f7f5ff;
   border-radius: 10px;
   padding: 12px;
   font-size: 13px;
@@ -902,7 +902,7 @@ textarea:focus-visible {
 }
 .import-row {
   min-width: 0;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 14px;
   margin: 22px 0;
   padding: 15px;
@@ -928,7 +928,7 @@ textarea:focus-visible {
   line-height: 1.6;
   text-transform: none;
   cursor: pointer;
-  color: #f0eff2;
+  color: #f7f5ff;
 }
 .checkbox-label input[type='checkbox'] {
   width: 20px;
@@ -953,7 +953,7 @@ textarea:focus-visible {
 .parser-notices,
 .import-warning {
   font-size: 12px;
-  color: #e4bd94;
+  color: #ffc46b;
   line-height: 1.7;
   padding-left: 18px;
 }
@@ -962,7 +962,7 @@ p.import-warning {
 }
 .import-success {
   font-size: 13px;
-  color: #a695c2;
+  color: #a678ff;
   line-height: 1.7;
 }
 .import-summary {
@@ -975,7 +975,7 @@ p.import-warning {
   font-size: 12px;
   line-height: 1.8;
   padding-left: 18px;
-  color: #f0eff2;
+  color: #f7f5ff;
 }
 .import-row .row button {
   font-size: 11px;
@@ -1020,7 +1020,7 @@ p.import-warning {
   margin-bottom: 20px;
 }
 .review-exercise {
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 12px;
   padding: 12px;
   margin: 10px 0 !important;
@@ -1037,7 +1037,7 @@ p.import-warning {
   display: block;
   font-size: 13px;
   line-height: 1.5;
-  color: #f0eff2;
+  color: #f7f5ff;
 }
 .review-exercise-title span {
   display: block;
@@ -1073,7 +1073,7 @@ p.import-warning {
   display: flex;
   gap: 12px;
   padding: 6px 0;
-  border-bottom: 1px solid #33313a;
+  border-bottom: 1px solid #35324f;
 }
 .set-prescription-list b {
   min-width: 40px;
@@ -1106,11 +1106,11 @@ p.import-warning {
   font-size: 11px;
   line-height: 1.65;
   margin-top: 5px;
-  color: #a695c2;
+  color: #a678ff;
 }
 .review-exercise-title .compact-warning {
   font-size: 10px;
-  color: #e4bd94;
+  color: #ffc46b;
   margin-top: 5px;
 }
 .review-warning-index button {
@@ -1183,9 +1183,9 @@ main.home-screen {
   text-transform: uppercase;
 }
 .home-screen .week-segments .chosen {
-  background: #302b39;
+  background: #32245c;
   color: var(--text);
-  box-shadow: inset 0 0 0 1px #a695c270;
+  box-shadow: inset 0 0 0 1px #a678ff70;
 }
 .home-screen .playing-stack-shell {
   flex: 1;
@@ -1230,14 +1230,14 @@ main.home-screen {
     filter 320ms ease;
   will-change: transform;
   box-shadow: none;
-  border-color: #33313a;
+  border-color: #35324f;
 }
 .carousel-shell .stack-front {
   z-index: 3;
   transform: translateX(var(--drag-x, 0px)) rotate(var(--tilt, 0deg));
   opacity: 1;
   filter: none;
-  border-color: #a695c2;
+  border-color: #a678ff;
   box-shadow: none;
 }
 .carousel-shell .stack-previous {
@@ -1288,7 +1288,7 @@ main.home-screen {
   font-size: 9px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #a695c2;
+  color: #a678ff;
   background: var(--card);
 }
 .home-screen .playing-stack .photo {
@@ -1326,13 +1326,13 @@ main.home-screen {
   position: absolute;
   right: 12px;
   bottom: 12px;
-  border: 1px solid #a695c25c;
+  border: 1px solid #a678ff5c;
   border-radius: 8px;
   padding: 7px 10px;
-  background: #1b1c21e8;
+  background: #191926e8;
   font-size: 10px;
   letter-spacing: 1px;
-  color: #a695c2;
+  color: #a678ff;
 }
 .stack-peek-label {
   display: none;
@@ -1342,7 +1342,7 @@ main.home-screen {
   writing-mode: vertical-rl;
   letter-spacing: 1px;
   font-size: 11px;
-  color: #f0eff2;
+  color: #f7f5ff;
 }
 .stack-previous .stack-peek-label {
   display: block;
@@ -1495,16 +1495,16 @@ main.active-workout {
   margin-bottom: 0;
 }
 .active-exercise {
-  border-color: #33313a;
+  border-color: #35324f;
 }
 .active-set {
   border-left: 2px solid var(--purple);
   padding-left: 6px;
-  background: #1b1c2140;
+  background: #19192640;
   border-radius: 8px;
 }
 .needs-logging {
-  outline: 1px solid #b88b66;
+  outline: 1px solid #e69a4c;
   border-radius: 8px;
 }
 .select-set {
@@ -1549,14 +1549,14 @@ main.active-workout {
 }
 .check.in-progress {
   border-color: var(--highlight);
-  background: #302b39;
+  background: #32245c;
   color: var(--highlight);
 }
 .set-spinner {
   display: inline-block;
   width: 19px;
   height: 19px;
-  border: 2px solid #a695c240;
+  border: 2px solid #a678ff40;
   border-top-color: var(--highlight);
   border-radius: 50%;
   animation: active-set-spin 0.85s linear infinite;
@@ -1583,8 +1583,8 @@ main.active-workout {
   min-height: 76px;
   padding: 9px 5px;
   border-radius: 50%;
-  border: 1px solid #a695c2;
-  background: #1b1c21;
+  border: 1px solid #a678ff;
+  background: #191926;
   box-shadow: none;
   color: var(--highlight);
   display: flex;
@@ -1654,7 +1654,7 @@ summary,
 }
 .program-review fieldset {
   min-width: 0;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 10px;
   margin: 12px 0;
 }
@@ -1674,7 +1674,7 @@ summary,
   margin: 14px 0;
 }
 .backup-review {
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   margin-top: 18px;
   padding-top: 16px;
   overflow-wrap: anywhere;
@@ -1708,7 +1708,7 @@ main.active-workout {
 .exercise-card.card {
   padding: 10px;
   border-radius: 18px;
-  border-color: #33313a;
+  border-color: #35324f;
   margin: 12px 0;
   scroll-margin-top: calc(12px + env(safe-area-inset-top));
   overflow-anchor: none;
@@ -1740,7 +1740,7 @@ main.active-workout {
   height: 52px;
   object-fit: cover;
   border-radius: 10px;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   flex: 0 0 auto;
 }
 .exercise-card-title {
@@ -1795,13 +1795,13 @@ main.active-workout {
   font-size: 15px;
 }
 .exercise-completion {
-  background: #283a32;
-  color: #83af9b;
+  background: #123d30;
+  color: #3ee6a8;
   font-weight: 900;
 }
 .exercise-skipped {
-  color: #c6b294;
-  border: 1px solid #776247;
+  color: #ffc46b;
+  border: 1px solid #8a6a2f;
 }
 .exercise-collapse {
   display: grid;
@@ -1830,14 +1830,14 @@ main.active-workout {
   gap: 4px 10px;
   margin: 0;
   padding: 7px 2px;
-  border-bottom: 1px solid #33313a;
+  border-bottom: 1px solid #35324f;
 }
 .exercise-card .set-head {
   position: static;
   top: auto;
   padding: 10px 2px 8px;
   margin-top: 10px;
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   color: var(--muted);
   font-size: 9px;
   letter-spacing: 0.3px;
@@ -1850,7 +1850,7 @@ main.active-workout {
 .exercise-card .performance-row .set-number {
   grid-column: 1;
   grid-row: 1;
-  color: #a695c2;
+  color: #a678ff;
   font-size: 15px;
 }
 .exercise-card .performance-row.active-set {
@@ -1904,11 +1904,11 @@ main.active-workout {
 }
 .exercise-card .set-action.done {
   color: var(--highlight);
-  background: #1b1c21;
+  background: #191926;
 }
 .exercise-card .set-action.set-skipped {
-  background: #1b1c21;
-  color: #c6b294;
+  background: #191926;
+  color: #ffc46b;
 }
 .set-details {
   grid-column: 1 / -1;
@@ -2095,7 +2095,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .program-exercise {
   padding: 12px 0;
-  border-bottom: 1px solid #33313a;
+  border-bottom: 1px solid #35324f;
 }
 .program-exercise label {
   margin: 0;
@@ -2201,8 +2201,8 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   width: 64px;
   min-height: 44px;
   padding: 3px;
-  background: #1b1c21;
-  border-color: #33313a;
+  background: #191926;
+  border-color: #35324f;
   border-radius: 12px;
 }
 .streak-indicator .streak-icon {
@@ -2294,8 +2294,8 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .achievement-tile {
   min-width: 0;
-  border: 1px solid #33313a;
-  background: #1b1c21;
+  border: 1px solid #35324f;
+  background: #191926;
   border-radius: 12px;
   padding: 8px;
   text-align: center;
@@ -2318,8 +2318,8 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   line-height: 1.6;
 }
 .achievement-tile.unlocked {
-  border-color: #a695c2;
-  background: #1b1c21;
+  border-color: #a678ff;
+  background: #191926;
 }
 .streak-week > summary {
   display: flex;
@@ -2335,13 +2335,13 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   font-weight: 500;
 }
 .week-status.success {
-  color: #83af9b;
+  color: #3ee6a8;
 }
 .week-status.failed {
-  color: #d6a6bf;
+  color: #ff7aa8;
 }
 .week-goal {
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   font-size: 12px;
   line-height: 1.65;
   padding-top: 10px;
@@ -2377,7 +2377,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   gap: 8px;
   border: 1px solid var(--purple);
   border-radius: 15px;
-  background: #1b1c21;
+  background: #191926;
   box-shadow: none;
   animation: streak-reveal 0.35s ease-out;
 }
@@ -2440,12 +2440,12 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 .streak-dashboard progress {
   appearance: none;
   -webkit-appearance: none;
-  background: #1b1c21;
+  background: #191926;
   overflow: hidden;
 }
 .streak-dashboard progress::-webkit-progress-bar,
 .completion-streak progress::-webkit-progress-bar {
-  background: #1b1c21;
+  background: #191926;
   border-radius: 6px;
 }
 .streak-dashboard progress::-webkit-progress-value,
@@ -2533,9 +2533,9 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   justify-content: center;
   gap: 4px;
   padding: 3px;
-  border-color: #33313a;
+  border-color: #35324f;
   border-radius: 13px;
-  background: #1b1c21;
+  background: #191926;
   box-shadow: none;
 }
 .streak-badge-art {
@@ -2546,7 +2546,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   width: 30px;
   height: 30px;
   padding: 2px;
-  border: 1px solid #a695c226;
+  border: 1px solid #a678ff26;
   border-radius: 8px;
   background: #101114;
 }
@@ -2573,7 +2573,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .streak-hero.card {
   padding: 18px;
-  border-color: #33313a;
+  border-color: #35324f;
   box-shadow: none;
 }
 .streak-art-frame {
@@ -2581,7 +2581,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   max-width: 280px;
   margin: 0 auto 18px;
   padding: 6px;
-  border: 1px solid #a695c226;
+  border: 1px solid #a678ff26;
   border-radius: 18px;
   background: var(--background);
   box-shadow: none;
@@ -2629,12 +2629,12 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .streak-longest b {
   flex-shrink: 0;
-  color: #f0eff2;
+  color: #f7f5ff;
   font-weight: 550;
 }
 .streak-next {
   padding-top: 14px;
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
 }
 .streak-next-heading {
   display: flex;
@@ -2662,7 +2662,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 .streak-next-name {
   max-width: 24ch;
   margin: 0 auto 4px;
-  color: #f0eff2;
+  color: #f7f5ff;
   font-size: 13px;
   line-height: 1.5;
   font-weight: 550;
@@ -2691,9 +2691,9 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   align-items: center;
   flex-direction: column;
   gap: 5px;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 10px;
-  background: #1b1c21;
+  background: #191926;
 }
 .training-calendar-weekday {
   font-size: 9px;
@@ -2706,7 +2706,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 .training-calendar-symbol {
   width: 22px;
   height: 22px;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -2717,18 +2717,18 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   color: var(--muted);
 }
 .training-calendar-day.completed {
-  border-color: #a695c280;
-  background: #1b1c21;
+  border-color: #a678ff80;
+  background: #191926;
 }
 .training-calendar-day.completed .training-calendar-symbol {
-  background: #302b3930;
+  background: #32245c30;
   color: var(--highlight);
   border-color: var(--purple);
 }
 .training-calendar-day.missed .training-calendar-symbol {
   border-style: dashed;
-  border-color: #b98d66;
-  color: #e0b58e;
+  border-color: #e69a4c;
+  color: #ffb870;
 }
 .training-calendar-day.rest .training-calendar-symbol {
   border-color: transparent;
@@ -2736,7 +2736,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .training-calendar-day.freeze {
   background: var(--freeze-fill);
-  border-color: #544d66;
+  border-color: #53409a;
 }
 .training-calendar-day.freeze .training-calendar-symbol,
 .training-calendar-day.freeze .training-calendar-state {
@@ -2746,7 +2746,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   border-color: transparent;
 }
 .training-calendar-day.today {
-  outline: 1px solid #a695c270;
+  outline: 1px solid #a678ff70;
   outline-offset: 2px;
 }
 .streak-weekday-controls {
@@ -2763,7 +2763,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   min-height: 44px;
   margin: 0;
   padding: 6px;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 10px;
   font-size: 11px;
 }
@@ -2799,7 +2799,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 .exercise-dragging > .exercise-card {
   transform: scale(1.012);
   border-color: var(--highlight);
-  outline: 1px solid #a695c280;
+  outline: 1px solid #a678ff80;
   box-shadow: none;
 }
 .exercise-dragging .sortable-exercise-title {
@@ -2838,9 +2838,9 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   height: 72px;
   margin: 0 auto 18px;
   border-radius: 50%;
-  border: 1px solid #a695c275;
-  background: #1b1c21;
-  color: #a695c2;
+  border: 1px solid #a678ff75;
+  background: #191926;
+  color: #a678ff;
   box-shadow: none;
   animation: completion-arrive 0.5s ease-out both;
 }
@@ -2854,7 +2854,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .completion-workout-name {
   margin: 0 0 9px;
-  color: #f0eff2;
+  color: #f7f5ff;
   font-size: 17px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -2871,8 +2871,8 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   line-height: 1.6;
 }
 .completion-intensity {
-  color: #a695c2;
-  border: 1px solid #33313a;
+  color: #a678ff;
+  border: 1px solid #35324f;
   border-radius: 20px;
   padding: 2px 10px;
   text-transform: uppercase;
@@ -2892,8 +2892,8 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   padding: 17px 5px;
   gap: 9px;
   text-align: center;
-  background: #1b1c21;
-  border: 1px solid #33313a;
+  background: #191926;
+  border: 1px solid #35324f;
   border-radius: 15px;
 }
 .completion-stats dt {
@@ -2904,7 +2904,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .completion-stats dd {
   margin: 0;
-  color: #f0eff2;
+  color: #f7f5ff;
   font-size: clamp(16px, 4.6vw, 23px);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -2919,7 +2919,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 .workout-completion > .card {
   padding: 17px;
   margin: 12px 0;
-  border-color: #33313a;
+  border-color: #35324f;
 }
 .completion-exercises summary {
   display: flex;
@@ -2928,7 +2928,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   min-height: 44px;
   gap: 12px;
   list-style: none;
-  color: #f0eff2;
+  color: #f7f5ff;
 }
 .completion-exercises summary::-webkit-details-marker {
   display: none;
@@ -2946,7 +2946,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 .completion-exercise-list article {
   padding-top: 16px;
   margin-top: 16px;
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
 }
 .completion-exercise-list h3 {
   margin: 0;
@@ -3010,7 +3010,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   gap: 12px;
   padding: 10px 0;
   align-items: center;
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
 }
 .completion-prs li b {
   font-size: 12px;
@@ -3025,7 +3025,7 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
 }
 .completion-prs li strong {
   font-size: 16px;
-  color: #a695c2;
+  color: #a678ff;
   white-space: nowrap;
 }
 .completion-prs li strong span {
@@ -3050,18 +3050,18 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   margin: 0;
 }
 .completion-week-success {
-  color: #a695c2;
+  color: #a678ff;
   font-size: 12px;
   line-height: 1.6;
 }
 .completion-streak.week-unlocked {
-  border-color: #a695c280;
+  border-color: #a678ff80;
   box-shadow: none;
 }
 .completion-unlock {
   padding-top: 18px;
   margin-top: 18px;
-  border-top: 1px solid #33313a;
+  border-top: 1px solid #35324f;
   text-align: center;
   animation: completion-arrive 0.5s ease-out both;
 }
@@ -3113,17 +3113,17 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   width: 100%;
   min-height: 44px;
   margin: 0 0 12px;
-  color: #a695c2;
-  background: #1b1c21;
+  color: #a678ff;
+  background: #191926;
 }
 .completion-saving {
   position: fixed;
   z-index: 100;
   inset: auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;
-  border: 1px solid #33313a;
+  border: 1px solid #35324f;
   border-radius: 16px;
   padding: 16px;
-  background: #1b1c21;
+  background: #191926;
   text-align: center;
 }
 @keyframes completion-arrive {
@@ -3248,10 +3248,10 @@ html[data-workout-keyboard='true'] .live-set-controls button {
   align-items: center;
   gap: 6px;
   padding: 5px 8px;
-  border: 1px solid #83af9b5c;
+  border: 1px solid #3ee6a85c;
   border-radius: 9px;
-  background: #283a32e8;
-  color: #83af9b;
+  background: #123d30e8;
+  color: #3ee6a8;
   font-size: 11px;
   font-weight: 600;
 }
@@ -3261,7 +3261,7 @@ html[data-workout-keyboard='true'] .live-set-controls button {
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
-  background: #283a32;
+  background: #123d30;
 }
 .stack-card:not(.stack-front) .completion-label {
   display: none;
@@ -3286,10 +3286,10 @@ html[data-workout-keyboard='true'] .live-set-controls button {
   margin-bottom: 6px;
   writing-mode: horizontal-tb;
   letter-spacing: 0;
-  color: #83af9b;
-  border: 1px solid #83af9b77;
+  color: #3ee6a8;
+  border: 1px solid #3ee6a877;
   border-radius: 50%;
-  background: #283a32;
+  background: #123d30;
 }
 .stack-previous .peek-completion {
   transform: rotate(180deg);
@@ -3301,7 +3301,7 @@ html[data-workout-keyboard='true'] .live-set-controls button {
   color: var(--background);
 }
 .primary:hover {
-  background: #b4a5cc;
+  background: #b790ff;
 }
 .segmented .chosen,
 .workout-view-tabs .chosen {
@@ -3316,14 +3316,14 @@ html[data-workout-keyboard='true'] .live-set-controls button {
 .exercise-card .set-action.done,
 .training-calendar-day.completed .training-calendar-symbol {
   color: var(--completed);
-  background: #25322d;
+  background: #123d30;
   border-color: var(--completed);
 }
 .training-calendar-day.completed,
 .achievement-tile.unlocked,
 .completion-seal {
   border-color: var(--completed);
-  background: #202b27;
+  background: #0f3227;
 }
 .completion-seal,
 .import-success,
@@ -3614,11 +3614,11 @@ html[data-workout-keyboard='true'] .live-set-controls button {
   text-align: center;
 }
 .exercise-card .set-input[aria-invalid='true'] {
-  border-color: #d6a6bf;
+  border-color: #ff7aa8;
 }
 
 .weight-entry-error {
-  color: #d6a6bf;
+  color: #ff7aa8;
   font-size: 10px;
   line-height: 1.5;
 }
@@ -3693,8 +3693,8 @@ html[data-workout-keyboard='true'] .live-set-controls button {
 .streak-freeze,
 .freeze-hero-status,
 .training-calendar-day.freeze {
-  --freeze-ink: #c6bfdf;
-  --freeze-fill: #302b3c;
+  --freeze-ink: #cdbcff;
+  --freeze-fill: #32245c;
 }
 .freeze-hero-status {
   display: grid;
@@ -3710,7 +3710,7 @@ html[data-workout-keyboard='true'] .live-set-controls button {
 }
 .freeze-flake,
 .week-status.frozen {
-  color: #c6bfdf;
+  color: #cdbcff;
 }
 .freeze-picker {
   display: grid;
@@ -3875,8 +3875,8 @@ html[data-workout-keyboard='true'] .live-set-controls button {
 }
 .equipment-picker button[aria-pressed='true'] {
   color: var(--text);
-  background: #302c3a;
-  border-color: #675b7a;
+  background: #2d2350;
+  border-color: #6a4fb0;
 }
 select.equipment-picker {
   display: block;
@@ -3988,7 +3988,7 @@ select.equipment-picker {
   grid-column: 1/-1;
 }
 .saved-editor [role='alert'] {
-  color: #e5baa3;
+  color: #ffb08a;
 }
 .correction-actions {
   margin-top: 12px;
@@ -4052,7 +4052,7 @@ nav button {
   padding: 8px 8px 8px 16px;
   border: 1px solid var(--purple);
   border-radius: 12px;
-  background: #1b1c21;
+  background: #191926;
   font-size: 13px;
 }
 .undo-delete span {
@@ -4110,7 +4110,7 @@ nav button:active svg {
   --sheen: linear-gradient(160deg, rgb(255 255 255 / 4.5%), rgb(255 255 255 / 0%) 55%);
 }
 .page-frame {
-  background: radial-gradient(120% 42% at 50% 0%, rgb(166 149 194 / 13%), transparent 70%);
+  background: radial-gradient(120% 42% at 50% 0%, rgb(166 120 255 / 13%), transparent 70%);
 }
 h1 {
   font-weight: 750;
@@ -4135,8 +4135,8 @@ h1 {
   border-radius: 999px;
 }
 .segmented .chosen {
-  background: rgb(166 149 194 / 22%);
-  box-shadow: inset 0 0 0 1px rgb(166 149 194 / 55%);
+  background: rgb(166 120 255 / 22%);
+  box-shadow: inset 0 0 0 1px rgb(166 120 255 / 55%);
 }
 input:not([type='checkbox']):not([type='radio']),
 select,
@@ -4152,7 +4152,7 @@ nav button {
 }
 nav button.active,
 nav button:hover {
-  background: rgb(166 149 194 / 13%);
+  background: rgb(166 120 255 / 13%);
 }
 .stats strong {
   font-size: 38px;
@@ -4176,7 +4176,7 @@ nav button:hover {
   overflow: hidden;
 }
 .carousel-shell .stack-front {
-  border-color: rgb(166 149 194 / 55%);
+  border-color: rgb(166 120 255 / 55%);
 }
 .stack-front .photo::after {
   content: '';
@@ -4200,12 +4200,118 @@ button {
   border-color: var(--hairline);
 }
 .workout-screen-tabs button[aria-selected='true'] {
-  background: rgb(166 149 194 / 22%);
-  border-color: rgb(166 149 194 / 55%);
+  background: rgb(166 120 255 / 22%);
+  border-color: rgb(166 120 255 / 55%);
 }
 button[aria-pressed='true']:not(.check):not(.pr-star) {
-  background: rgb(166 149 194 / 22%);
+  background: rgb(166 120 255 / 22%);
 }
 .set-action {
   border-radius: 999px;
+}
+
+/* Vivid violet actions and a modern, layered surface treatment. */
+.primary {
+  background-image: linear-gradient(135deg, #b98cff 0%, #a678ff 45%, #7f9bff 100%);
+}
+.primary:not(:disabled) {
+  box-shadow:
+    0 10px 28px rgb(139 92 255 / 38%),
+    inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.primary:hover {
+  background-color: #b790ff;
+}
+.page-frame {
+  background:
+    radial-gradient(90% 38% at 12% 0%, rgb(139 92 255 / 26%), transparent 70%),
+    radial-gradient(70% 30% at 100% 6%, rgb(72 140 255 / 16%), transparent 70%);
+}
+h1 {
+  background: linear-gradient(100deg, #ffffff 35%, #c3a8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.card {
+  box-shadow:
+    0 12px 30px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+.stats .card {
+  background-image: linear-gradient(145deg, rgb(166 120 255 / 30%), rgb(72 140 255 / 8%) 70%);
+}
+.stats .card:last-child {
+  background-image: linear-gradient(145deg, rgb(62 230 168 / 24%), rgb(72 140 255 / 6%) 70%);
+}
+.stats .card:last-child strong {
+  color: #3ee6a8;
+}
+.segmented button.chosen,
+.segmented button[aria-pressed='true']:not(.check):not(.pr-star),
+.workout-screen-tabs button[aria-selected='true'] {
+  background: linear-gradient(135deg, #8b5cff, #5f6bff);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgb(120 90 255 / 35%);
+}
+/* A floating dock drawn behind the unchanged navigation targets. */
+nav {
+  position: relative;
+  isolation: isolate;
+  border-top-color: transparent;
+}
+nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 24px;
+  background: #191926;
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 35%);
+}
+nav button.active,
+nav button:hover {
+  background: rgb(166 120 255 / 20%);
+}
+nav button.active svg {
+  filter: drop-shadow(0 0 7px rgb(166 120 255 / 85%));
+}
+.carousel-shell .stack-front {
+  border-color: #a678ff;
+}
+.card-caption {
+  background: linear-gradient(160deg, rgb(139 92 255 / 16%), transparent 70%);
+}
+.card-caption h2 {
+  font-weight: 750;
+}
+.stack-intensity {
+  background: linear-gradient(135deg, #8b5cff, #5f6bff);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+.carousel-shell .photo img {
+  filter: saturate(1.05) brightness(0.92);
+}
+.exercise-card.card {
+  background-image: linear-gradient(160deg, rgb(166 120 255 / 9%), transparent 40%);
+}
+.set-action {
+  background: linear-gradient(135deg, rgb(139 92 255 / 35%), rgb(95 107 255 / 22%));
+}
+.check.done {
+  background: #3ee6a8;
+}
+.stopwatch {
+  background: linear-gradient(160deg, #ffffff, #a678ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.timer-bubble {
+  border-color: #a678ff;
+  box-shadow: 0 8px 24px rgb(139 92 255 / 40%);
 }
