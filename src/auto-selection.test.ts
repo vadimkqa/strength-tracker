@@ -83,6 +83,20 @@ it('several missed sessions prefer the most recent; earlier sessions and manual 
   expect(automaticSelectionKey(chooseWeek(manual, 2), now)).toBe(key);
   expect(applyAutomaticSelection(manual, noon('2026-11-17')).rotationWeek).toBe(2);
 });
+it('stops calling a card the planned workout once its intensity is switched', () => {
+  const d = calendarFixture(),
+    now = noon('2026-11-15');
+  const selected = applyAutomaticSelection(d, now),
+    suggestion = suggestWorkout(d, now)!;
+  expect(matchesSuggestion(selected, suggestion)).toBe(true);
+  const other = suggestion.intensity === 'heavy' ? 'easy' : 'heavy';
+  const switched = {
+    ...selected,
+    week: other,
+    difficultyOverride: { key: suggestion.templateId, value: other },
+  };
+  expect(matchesSuggestion(switched, suggestion)).toBe(false);
+});
 it('only valid saved history from the exact program/template suppresses a suggestion', () => {
   const date = '2026-11-14',
     d = calendarFixture(),

@@ -43,7 +43,14 @@ import { BACKUP_FILENAME, restoreDatabaseBackup } from './backup';
 import { ProgramEditor } from './ProgramEditor';
 import { currentProgram } from './programs';
 import type { TrainingProgram } from './importing/model';
-import { carouselIndex, chooseWorkout, chooseWeek, workoutDifficulty } from './carousel-selection';
+import {
+  carouselIndex,
+  chooseWorkout,
+  chooseWeek,
+  workoutDifficulty,
+  rotationWeeks,
+  wrappedWeek,
+} from './carousel-selection';
 import { useKeyboardViewport } from './useKeyboardViewport';
 import { WorkoutScreens } from './WorkoutScreens';
 import { ensureController, reconcile, finalizeLogging, pendingLogs } from './controller';
@@ -229,6 +236,23 @@ function App() {
   useEffect(() => () => clearTimeout(toastTimer.current), []);
   // Years of sessions would stall the switch to Progress, so they mount as they are reached.
   const history = useBatches(data?.history.length ?? 0, tab === 'Progress' && !summaryId);
+  // Completion marks for the shown week and the two a swipe can wrap into.
+  const weekCards = useMemo(() => {
+    if (!data || data.active) return { completions: {}, neighbors: undefined };
+    const at = Date.now(),
+      history = savedData?.history || [];
+    const of = (week: number) => ({
+      week,
+      completions: carouselCompletions({ ...data, rotationWeek: week }, at, history),
+    });
+    return {
+      completions: carouselCompletions(data, at, history),
+      neighbors:
+        (data.trainingProgram || data.rotation) && rotationWeeks(data).length > 1
+          ? { previous: of(wrappedWeek(data, -1)), next: of(wrappedWeek(data, 1)) }
+          : undefined,
+    };
+  }, [data, savedData, Math.floor(now / 60_000)]);
   // Wait until there is something to protect: some browsers show a permission prompt.
   const hasWorkouts = !!savedData && (!!savedData.history.length || !!savedData.active);
   useEffect(() => {
@@ -464,7 +488,7 @@ function App() {
   const suggestion = summaries?.suggestion ?? null;
   const restMessage = summaries?.restMessage ?? null;
   const calendarMessage = calendarStatus(data, now);
-  const completions = active ? {} : carouselCompletions(data, now, savedData?.history || []);
+  const { completions, neighbors } = weekCards;
   const selectedCompletion = completions[cards[index]?.key];
   const context = selectedCompletion?.completed
     ? 'Completed'
@@ -638,6 +662,7 @@ function App() {
                   )}
                   <WorkoutCarousel
                     completions={completions}
+                    neighbors={neighbors}
                     dayOverrides={currentProgram(data)?.calendar?.days}
                     ref={carousel}
                     selected={index}
@@ -709,7 +734,8 @@ function App() {
                         )
                       )
                         return;
-                      change((d) => ({
+                      // Only adds the session, so saved history is neither copied nor re-evaluated.
+                      const start = (d: Data) => ({
                         ...d,
                         active: {
                           ...(rotationSession
@@ -739,7 +765,8 @@ function App() {
                           programId: d.activeProgramId,
                           ...(selectedCompletion ? { scheduledFor: selectedCompletion.date } : {}),
                         },
-                      }));
+                      });
+                      change(start, true, true);
                       // A short home screen may be scrolled past the new timer's header slot.
                       document
                         .querySelector('.page-scroll')
