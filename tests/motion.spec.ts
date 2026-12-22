@@ -72,3 +72,30 @@ test('a long history mounts in batches and every session stays reachable by scro
     .toBe(60);
   await expect(page.getByRole('button', { name: 'Show older workouts' })).toHaveCount(0);
 });
+
+for (const [name, direction, incoming, other] of [
+  ['back', 1, '.stack-previous', '.stack-next'],
+  ['forward', -1, '.stack-next', '.stack-previous'],
+] as const) {
+  test(`dragging ${name} brings only the incoming card forward`, async ({ page }) => {
+    await page.goto('/strength-tracker/');
+    await page.getByRole('button', { name: 'Select DB Press Day', exact: true }).click();
+    const box = (await page.locator('.stack-front').boundingBox())!,
+      x = box.x + box.width / 2,
+      y = box.y + 80;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + direction * 185, y, { steps: 8 });
+    const look = (selector: string) =>
+      page.locator(selector).evaluate((e) => {
+        const s = getComputedStyle(e);
+        return { opacity: Number(s.opacity), layer: Number(s.zIndex) };
+      });
+    const near = await look(incoming),
+      far = await look(other);
+    expect(near.layer).toBeGreaterThan(far.layer);
+    expect(near.opacity).toBeGreaterThan(0.9);
+    expect(far.opacity).toBeLessThan(0.2);
+    await page.mouse.up();
+  });
+}
