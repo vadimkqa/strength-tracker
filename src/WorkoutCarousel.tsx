@@ -62,6 +62,8 @@ export function WorkoutCarousel({
     const element = stack.current;
     if (!element) return;
     element.classList.toggle('is-dragging', dx !== null);
+    // Pulling the previous card in lifts it above the next one.
+    element.classList.toggle('to-previous', (dx ?? 0) > 0);
     const x = Math.max(-reach, Math.min(reach, dx ?? 0));
     element.style.setProperty('--drag-x', `${x}px`);
     element.style.setProperty('--tilt', `${(x / reach) * 6}deg`);
