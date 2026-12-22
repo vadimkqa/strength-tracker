@@ -48,7 +48,8 @@ import { useKeyboardViewport } from './useKeyboardViewport';
 import { WorkoutScreens } from './WorkoutScreens';
 import { ensureController, reconcile, finalizeLogging, pendingLogs } from './controller';
 import { saveImportedPlan } from './plan-storage';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { usePageTransition } from './motion';
 import { createRoot } from 'react-dom/client';
 import {
   loadData,
@@ -116,11 +117,17 @@ function prepareAddedExercise(w: Workout, name: string, data: Data) {
   return preparePerformance({ ...w, exercises: [exercise] }, data.history, data.equipment)
     .exercises[0];
 }
-function Page(props: React.ComponentProps<'main'>) {
+function Page({
+  view,
+  order,
+  ...props
+}: React.ComponentProps<'main'> & { view: string; order: number }) {
+  const main = useRef<HTMLElement>(null);
+  usePageTransition(main, view, order);
   return (
     <div className="page-frame">
       <div className="page-scroll">
-        <main {...props} />
+        <main ref={main} {...props} />
       </div>
     </div>
   );
@@ -382,6 +389,18 @@ function App() {
       setRestoring(false);
     }
   }
+  // Timers re-render the app every second. History-wide summaries only change with saved data
+  // or the calendar, so recompute them when either does (every midnight is also a new minute).
+  const minute = Math.floor(now / 60_000);
+  const summaries = useMemo(
+    () =>
+      savedData && {
+        suggestion: suggestWorkout(savedData, now),
+        restMessage: restRotationMessage(savedData, now),
+        streakReport: calculateStreak(savedData, now),
+      },
+    [savedData, minute],
+  );
   if (fatal)
     return (
       <main>
@@ -428,8 +447,8 @@ function App() {
         (s) => s.week === (data.rotationWeek || 1) && s.workout === cards[index]?.key,
       );
   const selectedIntensity = workoutDifficulty(data, index);
-  const suggestion = savedData ? suggestWorkout(savedData, now) : null;
-  const restMessage = savedData ? restRotationMessage(savedData, now) : null;
+  const suggestion = summaries?.suggestion ?? null;
+  const restMessage = summaries?.restMessage ?? null;
   const calendarMessage = calendarStatus(data, now);
   const completions = carouselCompletions(data, now, savedData?.history || []);
   const selectedCompletion = completions[cards[index]?.key];
@@ -439,13 +458,26 @@ function App() {
       ? suggestion?.kind
       : null;
   const backup = backupStatus(data.history, lastBackup, now);
-  const streakReport = savedData ? calculateStreak(savedData, now) : null;
+  const streakReport = summaries?.streakReport ?? null;
   const streakLevel = levelFor(streakReport?.current || 0);
   const celebrating = STREAK_LEVELS.find((l) => l.id === celebration);
   const celebratingSecret = celebration === 'secret' && secretUnlocked(streakReport?.longest || 0);
   return (
     <>
       <Page
+        view={
+          summary
+            ? 'summary'
+            : tab === 'PRs'
+              ? `PRs-${recordView}`
+              : tab === 'Train' && active
+                ? 'workout'
+                : tab
+        }
+        order={
+          ['Train', 'Progress', 'PRs', 'Settings'].indexOf(tab) +
+          (tab === 'PRs' && recordView === 'streak' ? 0.5 : 0)
+        }
         inert={restoring || finishing}
         className={
           summary

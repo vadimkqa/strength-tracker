@@ -1225,15 +1225,16 @@ main.home-screen {
   border-radius: 22px;
   transform-origin: 50% 85%;
   transition:
-    transform 320ms cubic-bezier(0.2, 0.75, 0.25, 1),
-    opacity 260ms ease,
-    filter 260ms ease;
+    transform 440ms var(--ease-out),
+    opacity 320ms ease,
+    filter 320ms ease;
+  will-change: transform;
   box-shadow: none;
   border-color: #33313a;
 }
 .carousel-shell .stack-front {
   z-index: 3;
-  transform: translateX(var(--drag-x)) rotate(0deg);
+  transform: translateX(var(--drag-x, 0px)) rotate(var(--tilt, 0deg));
   opacity: 1;
   filter: none;
   border-color: #a695c2;
@@ -1241,14 +1242,20 @@ main.home-screen {
 }
 .carousel-shell .stack-previous {
   z-index: 1;
-  transform: translateX(-38px) translateY(14px) rotate(-8deg) scale(0.94);
-  filter: brightness(0.65);
+  /* Rises toward the front as the finger pulls it in. */
+  transform: translateX(calc(-38px * (1 - var(--pull-previous, 0))))
+    translateY(calc(14px * (1 - var(--pull-previous, 0))))
+    rotate(calc(-8deg * (1 - var(--pull-previous, 0))))
+    scale(calc(0.94 + 0.06 * var(--pull-previous, 0)));
+  filter: brightness(calc(0.65 + 0.35 * var(--pull-previous, 0)));
   opacity: 0.9;
 }
 .carousel-shell .stack-next {
   z-index: 2;
-  transform: translateX(38px) translateY(14px) rotate(8deg) scale(0.94);
-  filter: brightness(0.65);
+  transform: translateX(calc(38px * (1 - var(--pull-next, 0))))
+    translateY(calc(14px * (1 - var(--pull-next, 0))))
+    rotate(calc(8deg * (1 - var(--pull-next, 0)))) scale(calc(0.94 + 0.06 * var(--pull-next, 0)));
+  filter: brightness(calc(0.65 + 0.35 * var(--pull-next, 0)));
   opacity: 0.9;
 }
 .carousel-shell .stack-back {
@@ -1526,19 +1533,17 @@ main.active-workout {
   padding: 5px 8px;
   margin-right: 5px;
 }
-.workout-panel {
-  animation: workout-panel-enter 0.16s ease-out;
+.workout-panel.switched {
+  animation: panel-from-right 0.28s var(--ease-out);
 }
-@keyframes workout-panel-enter {
+@keyframes panel-from-right {
   from {
-    opacity: 0.6;
-  }
-  to {
-    opacity: 1;
+    opacity: 0;
+    transform: translateX(28px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workout-panel {
+  .workout-panel.switched {
     animation: none;
   }
 }
@@ -1801,7 +1806,7 @@ main.active-workout {
 .exercise-collapse {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.16s ease;
+  transition: grid-template-rows 0.3s var(--ease-out);
 }
 .exercise-collapse.expanded {
   grid-template-rows: 1fr;
@@ -1811,7 +1816,13 @@ main.active-workout {
   min-height: 0;
   overflow: clip;
 }
+.exercise-content {
+  transition:
+    opacity 0.22s ease,
+    visibility 0.3s;
+}
 .exercise-collapse:not(.expanded) .exercise-content {
+  opacity: 0;
   visibility: hidden;
 }
 .exercise-card .performance-row {
@@ -1974,6 +1985,7 @@ html[data-workout-keyboard='true'] .workout-floating-action {
   margin: 0;
   max-width: none;
 }
+html[data-workout-keyboard='true'] .exercise-content,
 html[data-workout-keyboard='true'] .exercise-collapse {
   transition: none;
 }
@@ -2036,19 +2048,17 @@ html[data-workout-keyboard='true'] .exercise-card:focus-within .keyboard-dismiss
   margin-bottom: 10px;
   text-align: center;
 }
-#workout-panel-exercises {
-  animation: exercise-panel-fade 0.12s ease;
+#workout-panel-exercises.switched {
+  animation: panel-from-left 0.28s var(--ease-out);
 }
-@keyframes exercise-panel-fade {
+@keyframes panel-from-left {
   from {
-    opacity: 0.8;
-  }
-  to {
-    opacity: 1;
+    opacity: 0;
+    transform: translateX(-28px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #workout-panel-exercises {
+  #workout-panel-exercises.switched {
     animation: none;
   }
 }
@@ -4052,4 +4062,44 @@ nav button {
 .undo-delete button {
   min-width: 44px;
   min-height: 44px;
+}
+
+/* Motion: one shared curve, compositor-friendly properties, and none for reduced motion. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.carousel-shell .playing-stack.is-dragging {
+  cursor: grabbing;
+}
+.carousel-shell .playing-stack.is-dragging .stack-card {
+  transition: none;
+}
+.primary,
+nav button svg,
+.pagination button,
+.segmented button,
+.check {
+  transition:
+    transform 0.18s var(--ease-out),
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.primary:active:not(:disabled),
+.segmented button:active,
+.check:active:not(:disabled) {
+  transform: scale(0.97);
+}
+nav button:active svg {
+  transform: scale(0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  nav button svg,
+  .pagination button,
+  .segmented button,
+  .check,
+  .exercise-content,
+  .carousel-shell .stack-card {
+    transition: none;
+  }
 }

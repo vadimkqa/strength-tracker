@@ -1,11 +1,4 @@
-import {
-  useImperativeHandle,
-  useRef,
-  useState,
-  type Ref,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useImperativeHandle, useRef, type Ref, type ReactNode } from 'react';
 import { carouselWorkouts, templateKey, type Rotation } from './workouts';
 import type { TrainingProgram } from './importing/model';
 import type { CardCompletion } from './auto-selection';
@@ -55,17 +48,32 @@ export function WorkoutCarousel({
     dx: number;
     index: number | null;
     id: number;
+    at: number;
+    speed: number;
+    reach: number;
   } | null>(null);
   const suppressClick = useRef(false);
-  const [offset, setOffset] = useState(0);
+  const stack = useRef<HTMLDivElement>(null);
+  // The finger drives CSS variables directly, so dragging never re-renders React.
+  const drag = (dx: number | null, reach = 1) => {
+    const element = stack.current;
+    if (!element) return;
+    element.classList.toggle('is-dragging', dx !== null);
+    const x = Math.max(-reach, Math.min(reach, dx ?? 0));
+    element.style.setProperty('--drag-x', `${x}px`);
+    element.style.setProperty('--tilt', `${(x / reach) * 6}deg`);
+    element.style.setProperty('--pull-next', String(Math.max(0, -x / reach)));
+    element.style.setProperty('--pull-previous', String(Math.max(0, x / reach)));
+  };
   const choose = (index: number, wrap = false) => {
-    setOffset(0);
+    drag(null);
     onSelect((index + count) % count, wrap ? (index < 0 ? -1 : index >= count ? 1 : 0) : 0);
   };
   useImperativeHandle(ref, () => ({ select: (index: number) => choose(index) }));
   return (
     <div className="carousel-shell playing-stack-shell">
       <div
+        ref={stack}
         className="carousel playing-stack"
         role="region"
         aria-roledescription="carousel"
@@ -89,23 +97,31 @@ export function WorkoutCarousel({
             dx: 0,
             index: card ? Number(card.dataset.cardIndex) : null,
             id: e.pointerId,
+            at: e.timeStamp,
+            speed: 0,
+            reach: e.currentTarget.clientWidth * 0.5 || 180,
           };
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
           const g = gesture.current;
           if (!g || g.id !== e.pointerId) return;
-          g.dx = e.clientX - g.x;
-          if (Math.abs(g.dx) > Math.abs(e.clientY - g.y))
-            setOffset(Math.max(-90, Math.min(90, g.dx)));
+          const dx = e.clientX - g.x;
+          g.speed = (dx - g.dx) / Math.max(16, e.timeStamp - g.at);
+          g.dx = dx;
+          g.at = e.timeStamp;
+          if (Math.abs(g.dx) > Math.abs(e.clientY - g.y)) drag(g.dx, g.reach);
         }}
         onPointerUp={(e) => {
           const g = gesture.current;
           if (!g) return;
           gesture.current = null;
           suppressClick.current = Math.abs(g.dx) > 8;
-          setOffset(0);
-          if (Math.abs(g.dx) > 45 && Math.abs(g.dx) > Math.abs(e.clientY - g.y))
+          drag(null);
+          // A short, quick flick counts like a long drag.
+          const flick =
+            Math.abs(g.dx) > 24 && g.speed * Math.sign(g.dx) > 0.5 && e.timeStamp - g.at < 80;
+          if ((Math.abs(g.dx) > 45 || flick) && Math.abs(g.dx) > Math.abs(e.clientY - g.y))
             choose(selected + (g.dx < 0 ? 1 : -1), true);
           else if (
             Math.abs(g.dx) < 8 &&
@@ -126,7 +142,7 @@ export function WorkoutCarousel({
         }}
         onPointerCancel={() => {
           gesture.current = null;
-          setOffset(0);
+          drag(null);
         }}
       >
         {workouts.map((card, index) => {
@@ -167,7 +183,6 @@ export function WorkoutCarousel({
               className={`workout-card stack-card stack-${position} ${distance === 0 ? 'selected' : ''} ${completions?.[card.key]?.completed ? 'is-completed' : ''}`}
               aria-label={card.name}
               aria-hidden={position === 'back' || undefined}
-              style={{ '--drag-x': distance === 0 ? `${offset}px` : '0px' } as CSSProperties}
             >
               <button
                 className="stack-card-select"
