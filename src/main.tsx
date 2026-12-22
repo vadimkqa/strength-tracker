@@ -248,7 +248,8 @@ function App() {
     // A just-saved finish can be newer than the last 1s UI clock tick.
     // Refresh atomically with committed history so it is not briefly treated as future/incomplete.
     setNow(Date.now());
-    if (!animate || !previous) return;
+    // Awards come from finished history, never from the session being edited.
+    if (!animate || !previous || d.active) return;
     const fresh = d.streak?.awards.filter(
       (a) => a.valid && !previous.streak?.awards.some((old) => old.id === a.id && old.valid),
     );
@@ -268,11 +269,18 @@ function App() {
     setTab('PRs');
     document.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
   }
-  function change(fn: (d: Data) => Data, animate = true) {
+  /**
+   * `activeOnly` edits touch nothing but the running session. History, streaks and plans cannot
+   * change, so typing during a workout neither copies nor re-evaluates them.
+   */
+  function change(fn: (d: Data) => Data, animate = true, activeOnly = false) {
     if (!current.current || importing.current) return;
     try {
       completionIntent.current = null;
-      const next = syncStreaks(fn(structuredClone(current.current)));
+      const source = current.current;
+      const next = activeOnly
+        ? fn({ ...source, active: structuredClone(source.active) })
+        : syncStreaks(fn(structuredClone(source)));
       current.current = next;
       setData(next);
       setPending((n) => n + 1);
@@ -330,7 +338,7 @@ function App() {
     void commitCompletion();
   }
   function activeChange(fn: (w: Workout) => Workout) {
-    change((d) => ({
+    const edit = (d: Data) => ({
       ...d,
       active: d.active
         ? (() => {
@@ -344,7 +352,8 @@ function App() {
             return syncExerciseCards(d.active, w, editing);
           })()
         : null,
-    }));
+    });
+    change(edit, true, true);
   }
   function exportData() {
     if (!current.current) return;
@@ -394,11 +403,14 @@ function App() {
   const minute = Math.floor(now / 60_000);
   const summaries = useMemo(
     () =>
-      savedData && {
-        suggestion: suggestWorkout(savedData, now),
-        restMessage: restRotationMessage(savedData, now),
-        streakReport: calculateStreak(savedData, now),
-      },
+      // Only the home screen shows these.
+      savedData && !savedData.active
+        ? {
+            suggestion: suggestWorkout(savedData, now),
+            restMessage: restRotationMessage(savedData, now),
+            streakReport: calculateStreak(savedData, now),
+          }
+        : null,
     [savedData, minute],
   );
   if (fatal)
@@ -420,8 +432,7 @@ function App() {
         <p>Opening your training journal…</p>
       </main>
     );
-  const active = data.active,
-    completed = data.history.reduce((n, w) => n + workoutStatistics(w).sets, 0);
+  const active = data.active;
 
   const summary =
     summaryId && savedData?.history.some((w) => w.id === summaryId) ? summaryId : null;
@@ -450,7 +461,7 @@ function App() {
   const suggestion = summaries?.suggestion ?? null;
   const restMessage = summaries?.restMessage ?? null;
   const calendarMessage = calendarStatus(data, now);
-  const completions = carouselCompletions(data, now, savedData?.history || []);
+  const completions = active ? {} : carouselCompletions(data, now, savedData?.history || []);
   const selectedCompletion = completions[cards[index]?.key];
   const context = selectedCompletion?.completed
     ? 'Completed'
@@ -875,7 +886,7 @@ function App() {
                 <span>WORKOUTS</span>
               </section>
               <section className="card">
-                <strong>{completed}</strong>
+                <strong>{data.history.reduce((n, w) => n + workoutStatistics(w).sets, 0)}</strong>
                 <span>SETS COMPLETED</span>
               </section>
             </div>
