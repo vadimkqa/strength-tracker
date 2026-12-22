@@ -43,6 +43,7 @@ Playwright uses the environment's `/usr/bin/chromium`. On another machine, insta
 - The app asks the browser for persistent storage once workouts exist; **Settings → Save your data** shows whether it was granted. This lowers the risk of eviction but does not replace backups.
 - Settings shows the last backup time and how many new or edited workouts it does not cover. A reminder appears in Progress, with a dot on Settings, after 4 such workouts or when one is 7 days old. The time is kept only on this device (`strength-tracker-last-backup` in localStorage), outside workout data and exports. A closed share sheet or started download counts as a backup, because the browser cannot confirm where the file went.
 - Deleting a saved session offers **Undo** in Progress until it is dismissed, another session is deleted, or the app closes. Undo reinserts only that session and leaves later changes alone.
+- Progress mounts saved sessions in batches of 15 as you scroll; nothing is removed from storage or exports.
 - Exports contain the full current state and remain compatible with the v1 shape. Keep external backups: browser storage can be cleared or evicted. Photos and app assets are precached; saved workouts remain device-local.
 - Browsers with Web Locks allow only one editing tab at a time to avoid stale-tab writes. A failed save remains visible, with retry and export controls.
 - Storage is scoped to the origin. A new preview URL cannot access data from your old site. Export from the old site and merge the backup into Settings if changing origins.

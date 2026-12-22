@@ -49,17 +49,22 @@ export function BackupPanel({
     let cancelled = false;
     setPrepared(null);
     setPrepareError('');
-    if (ready)
-      void createDatabaseBackup(data)
-        .then((backup) => {
-          const file = backupFile(backup);
-          if (!cancelled) setPrepared({ data, file });
-        })
-        .catch((e) => {
-          if (!cancelled) setPrepareError('Backup could not be prepared: ' + (e as Error).message);
-        });
+    // Serialising years of history blocks the page, so start after the page has slid in.
+    const start = setTimeout(() => {
+      if (ready)
+        void createDatabaseBackup(data)
+          .then((backup) => {
+            const file = backupFile(backup);
+            if (!cancelled) setPrepared({ data, file });
+          })
+          .catch((e) => {
+            if (!cancelled)
+              setPrepareError('Backup could not be prepared: ' + (e as Error).message);
+          });
+    }, 300);
     return () => {
       cancelled = true;
+      clearTimeout(start);
     };
   }, [data, ready]);
   async function save() {

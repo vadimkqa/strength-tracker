@@ -38,3 +38,37 @@ test('reduced motion switches pages without animation', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Your progress.' })).toBeVisible();
   expect(await running(page, 'main')).toBe(0);
 });
+
+test('a long history mounts in batches and every session stays reachable by scrolling', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const history = Array.from({ length: 60 }, (_, i) => ({
+      id: `w${i}`,
+      name: 'tuesday',
+      displayName: `Session ${i + 1}`,
+      week: 'heavy',
+      started: Date.now() - (i + 1) * 86_400_000 - 3_600_000,
+      finished: Date.now() - (i + 1) * 86_400_000,
+      restEnd: null,
+      restSeconds: null,
+      exercises: [],
+    }));
+    localStorage.setItem(
+      'strength-tracker-v1',
+      JSON.stringify({ active: null, week: 'heavy', restDefault: 120, history }),
+    );
+  });
+  await page.goto('/strength-tracker/');
+  await page.getByRole('button', { name: 'Progress', exact: true }).click();
+  const titles = page.locator('main h3');
+  await expect(titles.first()).toHaveText('Session 1');
+  expect(await titles.count()).toBeLessThan(60);
+  await expect
+    .poll(async () => {
+      await page.locator('.page-scroll').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+      return titles.count();
+    })
+    .toBe(60);
+  await expect(page.getByRole('button', { name: 'Show older workouts' })).toHaveCount(0);
+});

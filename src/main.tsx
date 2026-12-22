@@ -50,6 +50,7 @@ import { ensureController, reconcile, finalizeLogging, pendingLogs } from './con
 import { saveImportedPlan } from './plan-storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTransition } from './motion';
+import { useBatches } from './batches';
 import { createRoot } from 'react-dom/client';
 import {
   loadData,
@@ -226,6 +227,8 @@ function App() {
       change((d) => d);
   }, [now, pending]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  // Years of sessions would stall the switch to Progress, so they mount as they are reached.
+  const history = useBatches(data?.history.length ?? 0, tab === 'Progress' && !summaryId);
   // Wait until there is something to protect: some browsers show a permission prompt.
   const hasWorkouts = !!savedData && (!!savedData.history.length || !!savedData.active);
   useEffect(() => {
@@ -902,7 +905,7 @@ function App() {
                 <button onClick={() => setTab('Train')}>Go to Train →</button>
               </section>
             ) : (
-              data.history.map((w, i) => (
+              data.history.slice(0, history.shown).map((w, i) => (
                 <section className="card" key={w.id + ':' + i}>
                   <p className="eyebrow">
                     {new Date(w.finished ?? w.started).toLocaleDateString(undefined, {
@@ -994,6 +997,11 @@ function App() {
                   </button>
                 </section>
               ))
+            )}
+            {history.shown < data.history.length && (
+              <button ref={history.sentinel} className="full" onClick={history.more}>
+                Show older workouts
+              </button>
             )}
             {deleted && (
               <aside className="undo-delete" role="status">
