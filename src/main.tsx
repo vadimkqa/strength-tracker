@@ -297,15 +297,15 @@ function App() {
     document.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
   }
   /**
-   * `activeOnly` edits touch nothing but the running session. History, streaks and plans cannot
-   * change, so typing during a workout neither copies nor re-evaluates them.
+   * `keepHistory` edits touch only the running session or the card selection. History, streaks and
+   * plans cannot change, so typing and swiping neither copy nor re-evaluate them.
    */
-  function change(fn: (d: Data) => Data, animate = true, activeOnly = false) {
+  function change(fn: (d: Data) => Data, animate = true, keepHistory = false) {
     if (!current.current || importing.current) return;
     try {
       completionIntent.current = null;
       const source = current.current;
-      const next = activeOnly
+      const next = keepHistory
         ? fn({ ...source, active: structuredClone(source.active) })
         : syncStreaks(fn(structuredClone(source)));
       current.current = next;
@@ -666,7 +666,11 @@ function App() {
                     dayOverrides={currentProgram(data)?.calendar?.days}
                     ref={carousel}
                     selected={index}
-                    onSelect={(i, wrap = 0) => change((d) => chooseWorkout(d, i, wrap))}
+                    // Within a week only the selection changes. Crossing weeks can change the
+                    // streak's cycle, so that takes the full path.
+                    onSelect={(i, wrap = 0) =>
+                      change((d) => chooseWorkout(d, i, wrap), !!wrap, !wrap)
+                    }
                     plan={data.plan}
                     week={selectedIntensity}
                     program={data.trainingProgram}
