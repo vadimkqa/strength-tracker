@@ -1,4 +1,12 @@
 import { saveCorrection } from './corrections';
+import {
+  backupStatus,
+  protectStorage,
+  readLastBackup,
+  restoreDeletedWorkout,
+  writeLastBackup,
+  type StorageProtection,
+} from './data-protection';
 import { equipmentName, exerciseIdentity } from './equipment';
 import { preparePerformance } from './performance';
 import { ProgressionProvider, ProgressionSettings } from './Progression';
@@ -131,7 +139,10 @@ function App() {
     [pending, setPending] = useState(0),
     [restoring, setRestoring] = useState(false),
     [finishing, setFinishing] = useState(false),
-    [summaryId, setSummaryId] = useState<string | null>(null);
+    [summaryId, setSummaryId] = useState<string | null>(null),
+    [lastBackup, setLastBackup] = useState(() => readLastBackup()),
+    [protection, setProtection] = useState<StorageProtection>('unknown'),
+    [deleted, setDeleted] = useState<Workout | null>(null);
   const completionIntent = useRef<{ id: string; at: number } | null>(null);
   const committed = useRef<Data | null>(null),
     automaticKey = useRef<string | null>(null),
@@ -208,6 +219,11 @@ function App() {
       change((d) => d);
   }, [now, pending]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  // Wait until there is something to protect: some browsers show a permission prompt.
+  const hasWorkouts = !!savedData && (!!savedData.history.length || !!savedData.active);
+  useEffect(() => {
+    if (hasWorkouts) void protectStorage().then(setProtection);
+  }, [hasWorkouts]);
   useEffect(() => {
     // Only committed completions may affect suggestions. Leave manual choices alone until an event changes this key.
     const saved = committed.current;
@@ -245,7 +261,7 @@ function App() {
     setTab('PRs');
     document.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
   }
-  function change(fn: (d: Data) => Data) {
+  function change(fn: (d: Data) => Data, animate = true) {
     if (!current.current || importing.current) return;
     try {
       completionIntent.current = null;
@@ -257,7 +273,7 @@ function App() {
         .catch(() => {})
         .then(() => saveData(next))
         .then(() => {
-          acceptSaved(next);
+          acceptSaved(next, animate);
           setError('');
         })
         .catch((e) =>
@@ -422,6 +438,7 @@ function App() {
     : matchesSuggestion(data, suggestion)
       ? suggestion?.kind
       : null;
+  const backup = backupStatus(data.history, lastBackup, now);
   const streakReport = savedData ? calculateStreak(savedData, now) : null;
   const streakLevel = levelFor(streakReport?.current || 0);
   const celebrating = STREAK_LEVELS.find((l) => l.id === celebration);
@@ -804,6 +821,22 @@ function App() {
               <h1>Your progress.</h1>
               <p>Every session is a step forward.</p>
             </div>
+            {backup.due && (
+              <aside className="backup-reminder" aria-label="Backup reminder">
+                <p>
+                  <strong>Time for a backup.</strong> {backup.unsaved} new or edited{' '}
+                  {backup.unsaved === 1 ? 'workout has' : 'workouts have'} no recorded backup.
+                </p>
+                <button
+                  onClick={() => {
+                    document.querySelector('.page-scroll')?.scrollTo(0, 0);
+                    setTab('Settings');
+                  }}
+                >
+                  Back up now
+                </button>
+              </aside>
+            )}
             <div className="stats">
               <section className="card">
                 <strong>{data.history.length}</strong>
@@ -905,16 +938,36 @@ function App() {
                     onClick={() => {
                       if (
                         confirm(
-                          'Delete this saved workout? Export a backup first if you want to keep it.',
+                          'Delete this saved workout? You can undo this until you close the app.',
                         )
-                      )
+                      ) {
                         change((d) => ({ ...d, history: d.history.filter((_, j) => j !== i) }));
+                        setCelebration(null);
+                        setDeleted(w);
+                      }
                     }}
                   >
                     Delete session
                   </button>
                 </section>
               ))
+            )}
+            {deleted && (
+              <aside className="undo-delete" role="status">
+                <span>Deleted {savedWorkoutName(data, deleted)}</span>
+                <button
+                  onClick={() => {
+                    // Returning streak credit is not a new achievement, so do not celebrate it.
+                    change((d) => restoreDeletedWorkout(d, deleted), false);
+                    setDeleted(null);
+                  }}
+                >
+                  Undo
+                </button>
+                <button aria-label="Dismiss undo" onClick={() => setDeleted(null)}>
+                  ×
+                </button>
+              </aside>
             )}
           </>
         )}
@@ -968,7 +1021,18 @@ function App() {
               <h1>Settings.</h1>
               <p>A plan that moves with you.</p>
             </div>
-            <BackupPanel data={data} ready={!pending && !restoring} onRestore={importData} />
+            <BackupPanel
+              data={data}
+              ready={!pending && !restoring}
+              onRestore={importData}
+              lastBackup={lastBackup}
+              unsaved={backup.unsaved}
+              protection={protection}
+              onSaved={(at) => {
+                writeLastBackup(at);
+                setLastBackup(at);
+              }}
+            />
             <PlanImporter onApply={applyPlan} />
             <ProgramEditor data={data} change={change} />
             <CalendarSettings data={data} change={change} />
@@ -1052,6 +1116,7 @@ function App() {
           >
             <Icon name={t} />
             <span>{t}</span>
+            {t === 'Settings' && backup.due && <i className="backup-dot" aria-hidden="true" />}
           </button>
         ))}
       </nav>

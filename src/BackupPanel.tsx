@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Data } from './data';
+import type { StorageProtection } from './data-protection';
 import {
   BACKUP_FILENAME,
   MAX_BACKUP_BYTES,
@@ -14,8 +15,21 @@ interface Props {
   data: Data;
   ready: boolean;
   onRestore: (source: unknown) => Promise<void>;
+  lastBackup: number | null;
+  unsaved: number;
+  protection: StorageProtection;
+  /** Called with the time the exported snapshot was read. */
+  onSaved: (at: number) => void;
 }
-export function BackupPanel({ data, ready, onRestore }: Props) {
+export function BackupPanel({
+  data,
+  ready,
+  onRestore,
+  lastBackup,
+  unsaved,
+  protection,
+  onSaved,
+}: Props) {
   const [prepared, setPrepared] = useState<{ data: Data; file: File } | null>(null),
     [prepareError, setPrepareError] = useState('');
   const [status, setStatus] = useState(''),
@@ -56,6 +70,7 @@ export function BackupPanel({ data, ready, onRestore }: Props) {
     try {
       // No database read/await before this call: iOS requires the live click activation.
       const result = await saveBackupFile(prepared.file);
+      if (result !== 'cancelled') onSaved(prepared.file.lastModified);
       setStatus(
         result === 'shared'
           ? 'Share sheet closed. If you chose Save to Files, check your selected iCloud Drive folder.'
@@ -97,6 +112,16 @@ export function BackupPanel({ data, ready, onRestore }: Props) {
     <section className="card backup-panel" aria-labelledby="backup-title">
       <h2 id="backup-title">Save your data</h2>
       <p className="muted">Keep one up-to-date backup in iCloud Drive.</p>
+      <p className="backup-age">
+        <strong>
+          {lastBackup ? `Last backup: ${date(lastBackup)}` : 'No backup recorded yet'}
+        </strong>
+        <span className="muted">
+          {unsaved
+            ? `${unsaved} new or edited ${unsaved === 1 ? 'workout' : 'workouts'} not backed up`
+            : 'No newer workouts to back up'}
+        </span>
+      </p>
       <button
         className="primary full"
         onClick={() => void save()}
@@ -140,12 +165,20 @@ export function BackupPanel({ data, ready, onRestore }: Props) {
           disabled={saving || reading}
           onClick={() => {
             downloadBackupFile(prepared.file);
+            onSaved(prepared.file.lastModified);
             setError('');
             setStatus('Download started. Save the JSON file to your chosen folder.');
           }}
         >
           Download JSON instead
         </button>
+      )}
+      {protection !== 'unknown' && (
+        <p className="muted storage-protection">
+          {protection === 'persistent'
+            ? 'Storage protection is on: your browser will not clear this data automatically.'
+            : 'Your browser may clear this data if the device runs low on space. Installing the app to your Home Screen and keeping backups protects it.'}
+        </p>
       )}
       <details className="backup-contents">
         <summary>What is included?</summary>
