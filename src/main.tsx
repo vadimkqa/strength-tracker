@@ -709,7 +709,8 @@ function App() {
                         )
                       )
                         return;
-                      change((d) => ({
+                      // Only adds the session, so saved history is neither copied nor re-evaluated.
+                      const start = (d: Data) => ({
                         ...d,
                         active: {
                           ...(rotationSession
@@ -739,7 +740,8 @@ function App() {
                           programId: d.activeProgramId,
                           ...(selectedCompletion ? { scheduledFor: selectedCompletion.date } : {}),
                         },
-                      }));
+                      });
+                      change(start, true, true);
                       // A short home screen may be scrolled past the new timer's header slot.
                       document
                         .querySelector('.page-scroll')
