@@ -13,10 +13,8 @@ export function carouselIndex(data: Data) {
     ).findIndex((w) => w.key === data.carouselWorkout),
   );
 }
-export function chooseWorkout(data: Data, index: number, wrap: -1 | 0 | 1 = 0): Data {
-  const current = carouselIndex(data);
-  if (index === current && !wrap) return data;
-  const weeks = [
+export function rotationWeeks(data: Data) {
+  return [
     ...new Set(
       data.trainingProgram
         ? data.trainingProgram.rotation?.weeks ||
@@ -24,11 +22,18 @@ export function chooseWorkout(data: Data, index: number, wrap: -1 | 0 | 1 = 0): 
         : data.rotation?.weeks || [1, 2],
     ),
   ];
-  const weekIndex = Math.max(0, weeks.indexOf(data.rotationWeek || weeks[0]));
+}
+/** The week a swipe past either end of the current week lands in. */
+export function wrappedWeek(data: Data, wrap: -1 | 1) {
+  const weeks = rotationWeeks(data);
+  const index = Math.max(0, weeks.indexOf(data.rotationWeek || weeks[0]));
+  return weeks[(index + wrap + weeks.length) % weeks.length];
+}
+export function chooseWorkout(data: Data, index: number, wrap: -1 | 0 | 1 = 0): Data {
+  const current = carouselIndex(data);
+  if (index === current && !wrap) return data;
   const week =
-    (data.trainingProgram || data.rotation) && wrap
-      ? weeks[(weekIndex + wrap + weeks.length) % weeks.length]
-      : data.rotationWeek;
+    (data.trainingProgram || data.rotation) && wrap ? wrappedWeek(data, wrap) : data.rotationWeek;
   const cards = carouselWorkouts(
     data.rotation,
     week,

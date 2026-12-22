@@ -6,7 +6,13 @@ import type { Plan } from './templates';
 export interface CarouselHandle {
   select: (index: number) => void;
 }
+/** The other week a swipe can wrap into, so its peeking cards show their own week. */
+export interface NeighborWeek {
+  week: number;
+  completions: Record<string, CardCompletion>;
+}
 interface Props {
+  neighbors?: { previous: NeighborWeek; next: NeighborWeek };
   completions?: Record<string, CardCompletion>;
   dayOverrides?: Record<string, number>;
   children?: ReactNode;
@@ -33,14 +39,11 @@ export function WorkoutCarousel({
   children,
   dayOverrides,
   completions,
+  neighbors,
 }: Props) {
-  const workouts = carouselWorkouts(
-    rotation,
-    rotationWeek,
-    program,
-    preferredIntensity,
-    dayOverrides,
-  );
+  const cardsFor = (cardWeek?: number) =>
+    carouselWorkouts(rotation, cardWeek, program, preferredIntensity, dayOverrides);
+  const workouts = cardsFor(rotationWeek);
   const count = workouts.length;
   const gesture = useRef<{
     x: number;
@@ -145,7 +148,7 @@ export function WorkoutCarousel({
           drag(null);
         }}
       >
-        {workouts.map((card, index) => {
+        {workouts.map((current, index) => {
           const distance = (index - selected + count) % count;
           const position =
             distance === 0
@@ -155,8 +158,19 @@ export function WorkoutCarousel({
                 : distance === count - 1
                   ? 'previous'
                   : 'back';
+          const neighbor =
+            position === 'next' && index === 0 && selected === count - 1
+              ? neighbors?.next
+              : position === 'previous' && index === count - 1 && selected === 0
+                ? neighbors?.previous
+                : undefined;
+          const neighborCards = neighbor && cardsFor(neighbor.week);
+          const card =
+            (position === 'next' ? neighborCards?.[0] : neighborCards?.at(-1)) || current;
+          const cardWeek = neighbor?.week ?? rotationWeek;
+          const done = (neighbor?.completions ?? completions)?.[card.key];
           const session = rotation?.sessions.find(
-            (s) => s.week === rotationWeek && s.workout === card.key,
+            (s) => s.week === cardWeek && s.workout === card.key,
           );
           const rows = card.templateKey
             ? plan[card.templateKey] || []
@@ -180,7 +194,7 @@ export function WorkoutCarousel({
             <article
               key={card.key}
               data-card-index={index}
-              className={`workout-card stack-card stack-${position} ${distance === 0 ? 'selected' : ''} ${completions?.[card.key]?.completed ? 'is-completed' : ''}`}
+              className={`workout-card stack-card stack-${position} ${distance === 0 ? 'selected' : ''} ${done?.completed ? 'is-completed' : ''}`}
               aria-label={card.name}
               aria-hidden={position === 'back' || undefined}
             >
@@ -204,14 +218,12 @@ export function WorkoutCarousel({
                 }}
               />
               <span className="stack-peek-label" aria-hidden="true">
-                {completions?.[card.key]?.completed && <span className="peek-completion">✓</span>}
+                {done?.completed && <span className="peek-completion">✓</span>}
                 {card.name}
               </span>
               <div className="stack-card-top">
                 <span>{day}</span>
-                <span>
-                  {rotation || program?.rotation ? `Week ${rotationWeek}` : 'YOUR TRAINING'}
-                </span>
+                <span>{rotation || program?.rotation ? `Week ${cardWeek}` : 'YOUR TRAINING'}</span>
               </div>
               <div className="photo">
                 <img
@@ -219,10 +231,10 @@ export function WorkoutCarousel({
                   src={`${import.meta.env.BASE_URL}photos/${card.photo}.jpg`}
                   alt={card.caption}
                 />
-                {completions?.[card.key]?.completed && (
+                {done?.completed && (
                   <span
                     className="card-completion"
-                    aria-label={`${card.name} completed for ${completions[card.key].date}`}
+                    aria-label={`${card.name} completed for ${done.date}`}
                   >
                     <span className="completion-check" aria-hidden="true">
                       ✓

@@ -1,3 +1,4 @@
+import { workoutDifficulty } from './carousel-selection';
 import type { Data, Workout } from './data';
 import { currentProgram, programView, rememberProgram } from './programs';
 import { scheduleMetadata } from './program-schedule';
@@ -211,6 +212,8 @@ export function matchesSuggestion(data: Data, suggestion: WorkoutSuggestion | nu
   const card = cards.find((c) => c.key === data.carouselWorkout) || cards[0];
   return (
     card?.key === suggestion.slotId &&
+    // Switching EASY/HARD means this is no longer the planned session.
+    (!suggestion.intensity || workoutDifficulty(data) === suggestion.intensity) &&
     !!card.templateKey &&
     suggestion.templateIds.includes(card.templateKey)
   );

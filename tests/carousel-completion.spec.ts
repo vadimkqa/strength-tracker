@@ -64,8 +64,9 @@ for (const size of [
     await expect(page.locator('.stack-front .card-completion')).toContainText('Completed');
     await expect(page.locator('.stack-front .stack-intensity')).toHaveText('EASY');
     await expect(page.locator('.stack-previous.is-completed .card-completion')).toBeVisible();
-    await expect(page.locator('.stack-next.is-completed .card-completion')).toBeVisible();
-    await expect(page.locator('.stack-next .peek-completion')).toBeVisible();
+    // The next card belongs to week 1, which has no completed sessions.
+    await expect(page.locator('.stack-next .stack-card-top')).toContainText('Week 1');
+    await expect(page.locator('.stack-next .card-completion')).toHaveCount(0);
     await expect(page.locator('.stack-previous .peek-completion')).toBeVisible();
     expect(
       await page
@@ -181,4 +182,22 @@ test('saved completion, deletion and validated backup restore immediately update
   await page.getByRole('button', { name: 'Select A', exact: true }).click();
   await expect(page.locator('.calendar-context')).toHaveText('Completed');
   expect((await stored(page)).history).toEqual(saved.history);
+});
+
+test('a card peeking in from the other week already shows that week', async ({ page }) => {
+  await seed(page, fixture());
+  const front = page.locator('.stack-front'),
+    back = page.locator('.stack-previous');
+  await page.getByRole('button', { name: 'Week 1', exact: true }).click();
+  await page.locator('.pagination button').first().click();
+  await expect(front.locator('.card-completion')).toHaveCount(0);
+  // Swiping back from the first card wraps into week 2, whose Hammer session is completed.
+  await expect(back.locator('.stack-card-top')).toContainText('Week 2');
+  await expect(back.locator('.card-completion')).toHaveCount(1);
+  await page.locator('.playing-stack').press('ArrowLeft');
+  await expect(front.locator('.stack-card-top')).toContainText('Week 2');
+  await expect(front.locator('.card-completion')).toHaveCount(1);
+  // And forward again wraps into week 1, shown as not completed before it opens.
+  await expect(page.locator('.stack-next .stack-card-top')).toContainText('Week 1');
+  await expect(page.locator('.stack-next .card-completion')).toHaveCount(0);
 });
