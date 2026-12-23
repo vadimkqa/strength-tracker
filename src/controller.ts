@@ -135,6 +135,35 @@ export function stopSet(input: Workout, now = Date.now()) {
     null;
   return w;
 }
+/** One tap: complete the selected set without timing it, and start resting. */
+export function logSelected(input: Workout, now = Date.now()) {
+  const w = ensureController(input),
+    c = w.controller!;
+  if (c.phase === 'set' || (c.lastActionAt !== undefined && now - c.lastActionAt < 600)) return w;
+  const s = findSet(w, c.selected);
+  if (!s || s.done || s.skipped || s.needsLogging || !validLog(s)) return w;
+  if (c.phase === 'warmup') c.warmupEnded = now;
+  else
+    c.rests.push({
+      started: c.phaseStarted,
+      ended: now,
+      durationMs: Math.max(0, now - c.phaseStarted),
+      afterSetId: c.afterSetId,
+    });
+  s.done = true;
+  const all = w.exercises.flatMap((e) => e.sets.map((set) => set.id!));
+  const index = all.indexOf(c.selected!.setId);
+  const eligible = positions(w);
+  c.afterSetId = c.selected!.setId;
+  c.phase = 'rest';
+  c.phaseStarted = now;
+  c.lastActionAt = now;
+  c.selected =
+    all.slice(index + 1).flatMap((id) => eligible.filter((p) => p.setId === id))[0] ||
+    eligible[0] ||
+    null;
+  return w;
+}
 export function skipSet(w: Workout, p: Position) {
   if (w.controller?.running?.setId === p.setId) throw Error('Stop this set before skipping it.');
   const s = findSet(w, p);
