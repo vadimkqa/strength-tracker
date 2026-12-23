@@ -167,3 +167,13 @@ export function stopwatch(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
+/** Planned rest after the set that just finished, or null when the plan gives none. */
+export function restTarget(w: Workout): number | null {
+  const c = w.controller;
+  if (c?.phase !== 'rest') return null;
+  for (const e of w.exercises) {
+    const s = e.sets.find((s) => s.id === c.afterSetId);
+    if (s) return s.prescription?.restSeconds || e.rest || null;
+  }
+  return null;
+}

@@ -1,9 +1,10 @@
 import { SetEditor, type SetTarget } from './SetInputNavigation';
 import { TimerBubble } from './TimerBubble';
 import { useDndContext } from '@dnd-kit/core';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Workout } from './data';
-import { findSet, pendingLogs, startSet, stopSet, stopwatch } from './controller';
+import { findSet, pendingLogs, restTarget, startSet, stopSet, stopwatch } from './controller';
+import { useWakeLock } from './useWakeLock';
 interface Props {
   workout: Workout;
   now: number;
@@ -23,6 +24,16 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
   const opened = useRef(c.screen);
   const switched = useRef(false);
   if (c.screen !== opened.current) switched.current = true;
+  useWakeLock(true);
+  const target_s = restTarget(w);
+  const rested = target_s ? Math.max(0, now - c.phaseStarted) / (target_s * 1000) : 0;
+  const restOver = rested >= 1;
+  // Buzz only when the target is crossed on screen, not when reopening long after it.
+  const counting = useRef(false);
+  useEffect(() => {
+    if (restOver && counting.current) navigator.vibrate?.([200, 100, 200]);
+    counting.current = !!target_s && !restOver;
+  }, [restOver, target_s]);
   const screen = (value: 'exercises' | 'timer') => {
     dismiss();
     change((w) => {
@@ -157,6 +168,14 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
             <div className="stopwatch" role="timer" aria-label="Phase stopwatch">
               {stopwatch(now - c.phaseStarted)}
             </div>
+            {target_s && (
+              <div className={`rest-target ${restOver ? 'over' : ''}`}>
+                <progress max={1} value={Math.min(1, rested)} aria-label="Planned rest" />
+                <p role="status">
+                  {restOver ? 'Rest complete' : `Planned rest ${stopwatch(target_s * 1000)}`}
+                </p>
+              </div>
+            )}
             <h2>{ex?.name || 'All sets finished'}</h2>
             <p className="muted">
               {set
@@ -181,6 +200,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
       </section>
       {c.screen === 'exercises' && (
         <TimerBubble
+          restOver={restOver}
           controller={c}
           now={now}
           save={(position) =>

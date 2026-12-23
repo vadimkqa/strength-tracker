@@ -43,10 +43,11 @@ export function avoidFocusedInput(
 }
 interface Props {
   controller: WorkoutController;
+  restOver?: boolean;
   now: number;
   save: (position: BubblePosition) => void;
 }
-export function TimerBubble({ controller, now, save }: Props) {
+export function TimerBubble({ controller, restOver, now, save }: Props) {
   const bubble = useRef<HTMLButtonElement>(null),
     safe = useRef<HTMLSpanElement>(null),
     drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
@@ -115,7 +116,7 @@ export function TimerBubble({ controller, now, save }: Props) {
       <span ref={safe} className="timer-bubble-safe" aria-hidden="true" />
       <button
         ref={bubble}
-        className="timer-bubble"
+        className={`timer-bubble ${restOver ? 'rest-over' : ''}`}
         style={point}
         aria-label="Move floating timer"
         title="Drag to move. Arrow keys also move the timer."
