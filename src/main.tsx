@@ -58,6 +58,7 @@ import { saveImportedPlan } from './plan-storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTransition } from './motion';
 import { useBatches } from './batches';
+import { WeeklyProgress } from './WeeklyProgress';
 import { createRoot } from 'react-dom/client';
 import {
   loadData,
@@ -914,6 +915,7 @@ function App() {
                 </button>
               </aside>
             )}
+            {data.history.length > 0 && <WeeklyProgress history={data.history} now={now} />}
             <div className="stats">
               <section className="card">
                 <strong>{data.history.length}</strong>

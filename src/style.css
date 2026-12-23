@@ -4370,3 +4370,51 @@ nav button.active svg {
   border-color: #3ee6a8;
   box-shadow: 0 8px 24px rgb(62 230 168 / 40%);
 }
+
+/* Weekly volume: one series, so the heading names it and no legend is needed. */
+.weekly h2 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+.weekly-bars {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  height: 120px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.weekly-bars button {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+}
+.weekly-bars button[aria-pressed='true']:not(.check):not(.pr-star) {
+  background: rgb(166 120 255 / 14%);
+}
+.weekly-bars i {
+  width: min(22px, 70%);
+  border-radius: 4px 4px 0 0;
+  background: #6a4fb0;
+}
+.weekly-bars button[aria-pressed='true'] i {
+  background: #a678ff;
+}
+.weekly-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.weekly-picked {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
