@@ -3,7 +3,16 @@ import { TimerBubble } from './TimerBubble';
 import { useDndContext } from '@dnd-kit/core';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Workout } from './data';
-import { findSet, pendingLogs, restTarget, startSet, stopSet, stopwatch } from './controller';
+import {
+  findSet,
+  logSelected,
+  pendingLogs,
+  restTarget,
+  startSet,
+  stopSet,
+  stopwatch,
+  validLog,
+} from './controller';
 import { useWakeLock } from './useWakeLock';
 interface Props {
   workout: Workout;
@@ -213,6 +222,22 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
       )}
       <div className="workout-action-slot">
         <div className="workout-floating-action">
+          {c.screen === 'exercises' && c.phase !== 'set' && set && !set.done && !set.skipped && (
+            <button
+              type="button"
+              className="quick-log"
+              aria-label="Log set without timing"
+              disabled={!validLog(set) || !!set.needsLogging}
+              onClick={() => {
+                const time = Date.now();
+                if (time - busy.current < 650) return;
+                busy.current = time;
+                change((w) => logSelected(w, time));
+              }}
+            >
+              ✓ LOG
+            </button>
+          )}
           <button
             className="primary"
             onClick={() => {

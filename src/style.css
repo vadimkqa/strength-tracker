@@ -4418,3 +4418,20 @@ nav button.active svg {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* One-tap logging sits beside the timed action, which stays the main button. */
+.workout-floating-action {
+  display: flex;
+  gap: 8px;
+}
+.workout-floating-action .quick-log {
+  flex: 0 0 92px;
+  width: auto;
+  background: #242438;
+  border-color: #6a4fb0;
+  color: var(--text);
+  font-size: 13px;
+}
+.workout-floating-action .quick-log:disabled {
+  opacity: 0.45;
+}
