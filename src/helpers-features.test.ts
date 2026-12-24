@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { createWorkout, emptyData, type Workout } from './data';
+import { knownExercises, suggestExercises } from './ExerciseDialog';
 import { platesPerSide, usesBarbell } from './plates';
 import { searchHistory } from './history-search';
 import { monthGrid, shiftMonth, trainedDays } from './training-calendar';
@@ -37,4 +38,17 @@ test('the month grid is Monday first and training days use Vienna dates', () => 
     finished: at,
   };
   expect([...trainedDays([w], at + 1).keys()]).toEqual(['2026-12-02']);
+});
+test('exercise suggestions are unique, recent first and prefer matching starts', () => {
+  const d = emptyData();
+  const w = createWorkout('Tuesday · Bench focus', 'heavy', d.plan, 1000);
+  w.exercises = [{ ...w.exercises[0], name: 'Zercher Squat' }];
+  d.history = [w];
+  const names = knownExercises(d);
+  expect(names[0]).toBe('Zercher Squat');
+  expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length);
+  expect(suggestExercises(['Incline Press', 'Press Up', 'press'], 'press')).toEqual([
+    'Press Up',
+    'Incline Press',
+  ]);
 });

@@ -1,4 +1,5 @@
 import { EquipmentControls } from './EquipmentControls';
+import { ExerciseDialog } from './ExerciseDialog';
 import { equipmentName, performanceKey, recordIdentity, initialVariant } from './equipment';
 import { ExerciseProgression, WorkoutContext } from './Progression';
 import { normalizedWeight, weightDraft, weightValue } from './weight';
@@ -23,7 +24,8 @@ const photos: Record<string, string> = {
   [exerciseIdentity('Leg Press')]: 'legs',
 };
 export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(false),
+    [naming, setNaming] = useState(false);
   const context = useContext(WorkoutContext);
   const { target, edit: editField, dismiss } = useContext(SetEditor);
   const open = cardExpanded(w, e),
@@ -58,11 +60,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
     });
   }
   const toggle = () => change((w) => toggleExerciseCard(w, e.id));
-  function edit() {
-    setEditing(false);
-    const name = prompt('Exercise name', e.name);
-    if (name === null) return;
-    const rest = prompt('Rest between sets (seconds)', e.rest === null ? '' : String(e.rest));
+  function rename(name: string, rest: number | null) {
     modify((e) => {
       const next = name.trim() || e.name;
       if (exerciseIdentity(next) !== exerciseIdentity(e.name)) {
@@ -80,8 +78,8 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
         if (group && context) switchEquipment(w, e, initialVariant(group), context.data.history);
       }
       e.name = next;
-      if (rest !== null && rest.trim() !== '' && Number.isFinite(Number(rest)) && Number(rest) >= 0)
-        e.rest = Math.min(3600, Math.round(Number(rest)));
+      // An empty field keeps the current rest, as before.
+      if (rest !== null) e.rest = rest;
     });
   }
   function logSet(id: string) {
@@ -172,7 +170,24 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
           </svg>
         </button>
       </div>
-      <EquipmentControls exercise={e} editing={editing} edit={edit} />
+      <EquipmentControls
+        exercise={e}
+        editing={editing}
+        edit={() => {
+          setEditing(false);
+          setNaming(true);
+        }}
+      />
+      {naming && (
+        <ExerciseDialog
+          title="Edit exercise"
+          action="Save"
+          name={e.name}
+          rest={e.rest}
+          submit={rename}
+          close={() => setNaming(false)}
+        />
+      )}
       <div
         id={bodyId}
         className={`exercise-collapse ${open ? 'expanded' : ''}`}

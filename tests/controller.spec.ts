@@ -146,7 +146,7 @@ test('legacy backup active workout resumes and newly added exercise sets can be 
 }) => {
   await page.goto('/strength-tracker/');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'New exercise' : undefined));
+  page.on('dialog', (d) => d.accept());
   await page
     .locator('#backup')
     .setInputFiles({
@@ -183,6 +183,8 @@ test('legacy backup active workout resumes and newly added exercise sets can be 
   await expect(page.getByLabel('Weight Legacy press set 1', { exact: true })).toHaveValue('70');
   await expect(page.getByRole('button', { name: 'START SET', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await page.getByLabel('Exercise name').fill('New exercise');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Select New exercise set 2', exact: true }).click();
   await ready(page);
   const d = await state(page);

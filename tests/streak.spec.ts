@@ -97,8 +97,9 @@ test('never awards failed or pending saves; successful retry unlocks once and re
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
   const first = page
     .locator('.card')
-    .filter({ has: page.getByRole('button', { name: 'Delete session', exact: true }) })
+    .filter({ has: page.getByText('Session options', { exact: true }) })
     .first();
+  await first.getByText('Session options', { exact: true }).click();
   await first
     .getByRole('checkbox', { name: 'Exclude from Strength Streak (test or practice)', exact: true })
     .check();

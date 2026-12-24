@@ -172,6 +172,7 @@ test('saved completion, deletion and validated backup restore immediately update
   await expect(page.locator('.pagination button')).toHaveCount(2);
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
   page.once('dialog', (dialog) => dialog.accept());
+  await page.getByText('Session options', { exact: true }).first().click();
   await page.getByRole('button', { name: 'Delete session', exact: true }).click();
   await page.getByRole('button', { name: 'Train', exact: true }).click();
   await expect(page.locator('.stack-front.is-completed')).toHaveCount(0);

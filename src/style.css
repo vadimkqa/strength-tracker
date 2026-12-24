@@ -4516,3 +4516,49 @@ button.month-day.trained[aria-pressed='true'] {
   border: 1px solid var(--hairline);
   font-size: 16px;
 }
+
+.session-options {
+  margin-top: 4px;
+}
+.session-options .streak-eligibility {
+  margin-top: 10px;
+}
+.exercise-dialog h2 {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+.exercise-dialog label + label,
+.exercise-suggestions + label {
+  margin-top: 12px;
+}
+.exercise-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.exercise-suggestions button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.exercise-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.exercise-dialog[open] {
+  animation: dialog-in 0.24s var(--ease-out);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exercise-dialog[open] {
+    animation: none;
+  }
+}

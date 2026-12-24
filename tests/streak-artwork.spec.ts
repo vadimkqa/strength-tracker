@@ -230,6 +230,7 @@ test('52nd valid saved week reveals the secret separately from crystal; failed w
   );
   // Normal history correction semantics still apply: removing support hides the reward rather than leaving a stale reveal.
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
+  await page.getByText('Session options', { exact: true }).first().click();
   await page.locator('.history-streak-exclusion input').first().check();
   await stored(page);
   await page.getByRole('button', { name: 'PRs', exact: true }).click();

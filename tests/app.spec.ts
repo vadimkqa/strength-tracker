@@ -201,14 +201,17 @@ test('exercise editing/addition, screen navigation, undo, discard and explicit h
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'START WORKOUT' }).click();
-  const prompts = ['Custom Press', '90', 'Cable Crunch'];
-  page.on('dialog', (dialog) =>
-    dialog.accept(dialog.type() === 'prompt' ? prompts.shift() : undefined),
-  );
+  page.on('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Edit Bench Press', exact: true }).click();
   await page.getByRole('button', { name: 'Name & rest' }).click();
+  await page.getByLabel('Exercise name').fill('Custom Press');
+  await page.getByLabel('Rest between sets (seconds)').fill('90');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('.exercise-card').first()).toContainText('90s rest');
   await expect(page.getByRole('heading', { name: 'Custom Press', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await page.getByLabel('Exercise name').fill('Cable Crunch');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Cable Crunch', exact: true })).toBeVisible();
   await page.getByRole('spinbutton', { name: 'Reps Custom Press set 1', exact: true }).fill('12');
   await page.getByLabel('Weight Custom Press set 1', { exact: true }).fill('0');
@@ -226,6 +229,7 @@ test('exercise editing/addition, screen navigation, undo, discard and explicit h
   await page.getByRole('button', { name: 'Finish & save workout', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Workout Complete', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
+  await page.getByText('Session options', { exact: true }).first().click();
   await page.getByRole('button', { name: 'Delete session', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Your story starts here.', exact: true }),
