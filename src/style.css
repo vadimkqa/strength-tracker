@@ -4599,3 +4599,122 @@ button.month-day.trained[aria-pressed='true'] {
   color: #101114;
   font-size: 11px;
 }
+
+/* Icons: one Lucide set. They scale with their text and take its colour. */
+.lucide {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+  vertical-align: -0.28em;
+}
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+nav .lucide {
+  width: 24px;
+  height: 24px;
+  /* Occupy 22px, so small phones keep room for Start. */
+  margin: -1px 0;
+  stroke-width: 1.75;
+}
+nav button.active .lucide {
+  fill: rgb(166 120 255 / 22%);
+  stroke-width: 2;
+}
+.start span .lucide {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.workout-floating-action button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.workout-floating-action .lucide-play,
+.workout-floating-action .lucide-square,
+.exercise-card .set-action .lucide-play {
+  fill: currentColor;
+}
+.exercise-card .set-action svg {
+  fill: none;
+}
+.exercise-card .set-action .lucide-play {
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+}
+.exercise-card .set-action .lucide-check {
+  stroke-width: 3;
+}
+.exercise-completion .lucide,
+.exercise-skipped .lucide,
+.completion-check .lucide,
+.peek-completion .lucide {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.exercise-card .exercise-edit .lucide {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.pr-star .lucide {
+  width: 22px;
+  height: 22px;
+}
+.pr-star[aria-pressed='true'] .lucide {
+  fill: currentColor;
+}
+/* Expanders: a chevron that turns, instead of the browser's triangle. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details:not(.review-exercise, .streak-week) > summary:not(.completion-exercises summary)::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform 0.2s var(--ease-out);
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  details > summary::before {
+    transition: none;
+  }
+}
+.set-warning {
+  margin-left: 4px;
+  color: #ffc46b;
+}
+
+.set-editing-buttons > button[data-action='previous'],
+.set-editing-buttons > button[data-action='next'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.workout-screen-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}

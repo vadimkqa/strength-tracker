@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Snowflake } from 'lucide-react';
 import { useState } from 'react';
 import { addDays, monday, validDate, WEEKDAYS } from './calendar';
 import type { Data } from './data';
@@ -188,7 +189,7 @@ export function StreakFreezePanel({
               disabled={month <= earliest.slice(0, 7) + '-01'}
               onClick={() => setMonth(shiftMonth(month, -1))}
             >
-              ‹
+              <ChevronLeft />
             </button>
             <strong aria-live="polite">{monthLabel.format(dateValue(month))}</strong>
             <button
@@ -196,7 +197,7 @@ export function StreakFreezePanel({
               disabled={!validDate(nextMonth)}
               onClick={() => setMonth(nextMonth)}
             >
-              ›
+              <ChevronRight />
             </button>
           </div>
           <div className="freeze-calendar" role="group" aria-label="Choose dates in Europe/Vienna">
@@ -291,7 +292,7 @@ export function StreakFreezePanel({
                 <strong>
                   {status === 'Active' && (
                     <span className="freeze-flake" aria-hidden="true">
-                      ❄{' '}
+                      <Snowflake />{' '}
                     </span>
                   )}
                   {status}

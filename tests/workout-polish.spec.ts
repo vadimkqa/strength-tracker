@@ -29,8 +29,10 @@ test('one running set spinner becomes a checkmark and floating bubble follows al
   await page.getByRole('button', { name: 'STOP SET', exact: true }).click();
   await expect(page.getByRole('status', { name: 'Set in progress', exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: 'Undo Bench Press set 1', exact: true }),
-  ).toHaveText('✓');
+    page
+      .getByRole('button', { name: 'Undo Bench Press set 1', exact: true })
+      .locator('.lucide-check'),
+  ).toBeVisible();
   await expect(bubble).toContainText('Rest');
   await page.getByRole('tab', { name: 'TIMER', exact: true }).click();
   await expect(bubble).toHaveCount(0);

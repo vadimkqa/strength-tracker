@@ -1,12 +1,13 @@
+import { Check, Minus, Snowflake } from 'lucide-react';
 import type { TrainingDay } from './streak';
 import type { StreakFreeze } from './streak-freeze';
 
 const appearances = {
-  completed: { label: 'Done', symbol: '✓', description: 'Completed' },
-  freeze: { label: 'Freeze', symbol: '❄', description: 'Freeze · Recorded rest period' },
+  completed: { label: 'Done', symbol: <Check />, description: 'Completed' },
+  freeze: { label: 'Freeze', symbol: <Snowflake />, description: 'Freeze · Recorded rest period' },
   missed: { label: 'Missed', symbol: '!', description: 'Missed planned day; make-ups allowed' },
   scheduled: { label: 'Plan', symbol: '', description: 'Scheduled, not yet completed' },
-  rest: { label: 'Rest', symbol: '–', description: 'Rest day' },
+  rest: { label: 'Rest', symbol: <Minus />, description: 'Rest day' },
   unspecified: { label: 'Set up', symbol: '?', description: 'Weekday not configured' },
 };
 

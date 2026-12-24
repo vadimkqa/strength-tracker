@@ -1,3 +1,15 @@
+import {
+  ArrowRight,
+  ChartNoAxesCombined,
+  Check,
+  ClipboardList,
+  Dumbbell,
+  Plus,
+  Settings,
+  Trash2,
+  Trophy,
+  X,
+} from 'lucide-react';
 import { saveCorrection } from './corrections';
 import {
   backupStatus,
@@ -80,44 +92,7 @@ import './style.css';
 
 const label = templateLabel;
 type Tab = 'Train' | 'Progress' | 'PRs' | 'Settings';
-function Icon({ name }: { name: Tab }) {
-  const paths = {
-    Train: (
-      <>
-        <path d="M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12" />
-      </>
-    ),
-    Progress: (
-      <>
-        <path d="M4 19V5m0 14h16M8 15l4-5 4 2 4-7" />
-      </>
-    ),
-    PRs: (
-      <>
-        <path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 2v6m-4 1h8" />
-      </>
-    ),
-    Settings: (
-      <>
-        <path d="m9 3-1 3-3 1 1 4-1 4 3 1 1 3h6l1-3 3-1-1-4 1-4-3-1-1-3Z" />
-        <circle cx="12" cy="11" r="3" />
-      </>
-    ),
-  };
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {paths[name]}
-    </svg>
-  );
-}
+const tabIcons = { Train: Dumbbell, Progress: ChartNoAxesCombined, PRs: Trophy, Settings };
 function prepareAddedExercise(w: Workout, name: string, data: Data) {
   const exercise = {
     id: crypto.randomUUID(),
@@ -784,7 +759,10 @@ function App() {
                         ?.scrollTo({ top: 0, behavior: 'instant' });
                     }}
                   >
-                    START WORKOUT <span>→</span>
+                    START WORKOUT{' '}
+                    <span>
+                      <ArrowRight />
+                    </span>
                   </button>
                 </>
               ) : (
@@ -816,7 +794,13 @@ function App() {
                   </div>
                   <div className="active-workout-tools">
                     {' '}
-                    <button onClick={() => setAdding(true)}>+ Add</button>
+                    <button
+                      className="with-icon"
+                      aria-label="Add exercise"
+                      onClick={() => setAdding(true)}
+                    >
+                      <Plus /> Add
+                    </button>
                     {adding && (
                       <ExerciseDialog
                         title="Add exercise"
@@ -879,22 +863,22 @@ function App() {
                         </p>
                       </details>
                       <button
-                        className="primary full"
+                        className="primary full with-icon"
                         disabled={
                           active.controller?.phase === 'set' || pendingLogs(active).length > 0
                         }
                         onClick={requestCompletion}
                       >
-                        Finish & save workout
+                        <Check /> Finish & save workout
                       </button>
                       <button
-                        className="danger full"
+                        className="danger full with-icon"
                         onClick={() => {
                           if (confirm('Discard this active workout? Saved history will be kept.'))
                             change((d) => ({ ...d, active: null }));
                         }}
                       >
-                        Discard workout
+                        <Trash2 /> Discard workout
                       </button>
                     </WorkoutScreens>
                   </SortableWorkout>
@@ -969,10 +953,12 @@ function App() {
             )}
             {!data.history.length ? (
               <section className="card empty">
-                <Icon name="Progress" />
+                <ChartNoAxesCombined />
                 <h3>Your story starts here.</h3>
                 <p>Finish your first workout to see it here.</p>
-                <button onClick={() => setTab('Train')}>Go to Train →</button>
+                <button className="with-icon" onClick={() => setTab('Train')}>
+                  Go to Train <ArrowRight />
+                </button>
               </section>
             ) : (
               matches.slice(0, history.shown).map((w, i) => (
@@ -1001,13 +987,13 @@ function App() {
                   {Number.isFinite(w.finished) &&
                     savedData?.history.some((item) => item.id === w.id) && (
                       <button
-                        className="history-summary-button"
+                        className="history-summary-button with-icon"
                         onClick={() => {
                           setSummaryId(w.id);
                           setCelebration(null);
                         }}
                       >
-                        View workout summary
+                        <ClipboardList /> View workout summary
                       </button>
                     )}
                   <details>
@@ -1054,7 +1040,7 @@ function App() {
                           Exclude from Strength Streak (test or practice)
                         </label>
                         <button
-                          className="danger"
+                          className="danger with-icon"
                           onClick={() => {
                             if (
                               confirm(
@@ -1070,7 +1056,7 @@ function App() {
                             }
                           }}
                         >
-                          Delete session
+                          <Trash2 /> Delete session
                         </button>
                       </>
                     )}
@@ -1096,7 +1082,7 @@ function App() {
                   Undo
                 </button>
                 <button aria-label="Dismiss undo" onClick={() => setDeleted(null)}>
-                  ×
+                  <X />
                 </button>
               </aside>
             )}
@@ -1233,23 +1219,26 @@ function App() {
         </div>
       )}
       <nav aria-label="Main navigation">
-        {(['Train', 'Progress', 'PRs', 'Settings'] as Tab[]).map((t) => (
-          <button
-            key={t}
-            className={tab === t ? 'active' : ''}
-            aria-current={tab === t ? 'page' : undefined}
-            disabled={finishing}
-            onClick={() => {
-              setSummaryId(null);
-              document.querySelector('.page-scroll')?.scrollTo(0, 0);
-              setTab(t);
-            }}
-          >
-            <Icon name={t} />
-            <span>{t}</span>
-            {t === 'Settings' && backup.due && <i className="backup-dot" aria-hidden="true" />}
-          </button>
-        ))}
+        {(['Train', 'Progress', 'PRs', 'Settings'] as Tab[]).map((t) => {
+          const TabIcon = tabIcons[t];
+          return (
+            <button
+              key={t}
+              className={tab === t ? 'active' : ''}
+              aria-current={tab === t ? 'page' : undefined}
+              disabled={finishing}
+              onClick={() => {
+                setSummaryId(null);
+                document.querySelector('.page-scroll')?.scrollTo(0, 0);
+                setTab(t);
+              }}
+            >
+              <TabIcon />
+              <span>{t}</span>
+              {t === 'Settings' && backup.due && <i className="backup-dot" aria-hidden="true" />}
+            </button>
+          );
+        })}
       </nav>
     </>
   );

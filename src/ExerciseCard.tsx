@@ -1,3 +1,4 @@
+import { Check, ChevronDown, Minus, Pencil, Play, Plus, SkipForward } from 'lucide-react';
 import { EquipmentControls } from './EquipmentControls';
 import { ExerciseDialog } from './ExerciseDialog';
 import { exerciseInsights, newRecords } from './exercise-insights';
@@ -146,7 +147,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
             </span>
             {complete ? (
               <span className="exercise-completion" role="img" aria-label={`${e.name} completed`}>
-                ✓
+                <Check />
               </span>
             ) : skipped ? (
               <span
@@ -154,7 +155,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                 role="img"
                 aria-label={`${e.name} has skipped sets`}
               >
-                ↷
+                <SkipForward />
               </span>
             ) : null}
           </button>
@@ -165,7 +166,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
           aria-expanded={editing}
           onClick={() => setEditing(!editing)}
         >
-          Edit
+          <Pencil />
         </button>
         <button
           className="exercise-chevron"
@@ -174,9 +175,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
           aria-controls={bodyId}
           onClick={toggle}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className={open ? 'chevron-open' : ''}>
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          <ChevronDown className={open ? 'chevron-open' : ''} />
         </button>
       </div>
       <EquipmentControls
@@ -304,13 +303,11 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                   {active ? (
                     <span className="set-spinner" role="status" aria-label="Set in progress" />
                   ) : s.done ? (
-                    '✓'
+                    <Check />
                   ) : s.skipped ? (
-                    '↷'
+                    <SkipForward />
                   ) : (
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="m8 5 11 7-11 7Z" />
-                    </svg>
+                    <Play />
                   )}
                 </button>
                 {open && target?.exerciseId === e.id && target.setId === s.id && (
@@ -493,7 +490,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                 change((w) => removeLiveSet(w, e.id, true));
               }}
             >
-              − Remove set
+              <Minus /> Remove set
             </button>
             <button
               type="button"
@@ -519,7 +516,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                 })
               }
             >
-              + Add set
+              <Plus /> Add set
             </button>
           </div>
         </div>

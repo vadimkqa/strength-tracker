@@ -1,4 +1,5 @@
-import { createContext, useLayoutEffect, useRef } from 'react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { createContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { Workout } from './data';
 import { adjustWorkoutInput } from './workout-inputs';
@@ -99,7 +100,7 @@ export function SetInputNavigation({ input, exerciseId, setId, dismiss, change }
       strip.removeEventListener('touchend', end);
     };
   }, []);
-  const control = (name: string, label: string, text: string, disabled = false) => (
+  const control = (name: string, label: string, text: ReactNode, disabled = false) => (
     <button
       key={name}
       type="button"
@@ -144,13 +145,27 @@ export function SetInputNavigation({ input, exerciseId, setId, dismiss, change }
         {control(
           'previous',
           previous ? `Previous: ${previous.getAttribute('aria-label')}` : 'Previous field',
-          weight ? '←' : '← Previous',
+          weight ? (
+            <ArrowLeft />
+          ) : (
+            <>
+              <ArrowLeft /> Previous
+            </>
+          ),
           !previous,
         )}
         {control(
           'next',
           next ? `Next: ${next.getAttribute('aria-label')}` : 'Done entering this exercise',
-          next ? 'Next →' : 'Done ✓',
+          next ? (
+            <>
+              Next <ArrowRight />
+            </>
+          ) : (
+            <>
+              Done <Check />
+            </>
+          ),
         )}
       </div>
     </div>

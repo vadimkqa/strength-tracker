@@ -36,7 +36,7 @@ test('cancel and save an overnight correction from Progress, then reopen', async
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   if (process.env.EDIT_PREVIEW) await page.screenshot({ path: process.env.EDIT_PREVIEW });
   await button('Remove Bench Press set 2').click();
-  await button('+ Add set').first().click();
+  await button('Add set').first().click();
   await dialog.getByLabel('reps Bench Press set 2').fill('9');
   await dialog.getByLabel('weight Bench Press set 2').fill('40');
   await dialog.getByLabel('Completed Bench Press set 2').check();

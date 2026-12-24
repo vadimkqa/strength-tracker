@@ -14,7 +14,7 @@ async function configure(page: Page) {
   await edit(page);
   await button(page, 'Equipment variants').click();
   await nameVariant(page, 'Rename Original', 'Barbell');
-  await nameVariant(page, '+ Add variant', 'Smith machine');
+  await nameVariant(page, 'Add variant', 'Smith machine');
   await nameVariant(page, 'Rename Smith machine', 'Smith');
 }
 test('switch before and between imported sets, retain equipment across reload and save once', async ({
@@ -65,8 +65,8 @@ test('narrow screen dropdown, archive, running lock and preserved draft', async 
   await page.setViewportSize({ width: 320, height: 568 });
   await seedProgression(page);
   await configure(page);
-  await nameVariant(page, '+ Add variant', 'Machine 1');
-  await nameVariant(page, '+ Add variant', 'Machine 2');
+  await nameVariant(page, 'Add variant', 'Machine 1');
+  await nameVariant(page, 'Add variant', 'Machine 2');
   await expect(page.locator('select.equipment-picker option')).toHaveCount(4);
   await button(page, 'Archive Machine 2').click();
   await expect(button(page, 'Restore Machine 2')).toBeVisible();

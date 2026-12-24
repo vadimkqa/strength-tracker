@@ -235,7 +235,7 @@ test('shows Freeze for rest, planned and elapsed training dates while keeping Do
     for (const date of ['2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15']) {
       const covered = cell(region, date);
       await expect(covered).toHaveClass(/\bfreeze\b/);
-      await expect(covered).toContainText('❄');
+      await expect(covered.locator('.lucide-snowflake')).toBeVisible();
       await expect(covered.locator('.training-calendar-state')).toHaveText('Freeze');
       await expect(covered).not.toHaveClass(/\b(missed|rest|scheduled)\b/);
     }
