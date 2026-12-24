@@ -59,6 +59,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTransition } from './motion';
 import { useBatches } from './batches';
 import { WeeklyProgress } from './WeeklyProgress';
+import { TrainingMonth } from './TrainingMonth';
+import { searchHistory } from './history-search';
 import { createRoot } from 'react-dom/client';
 import {
   loadData,
@@ -158,7 +160,8 @@ function App() {
     [summaryId, setSummaryId] = useState<string | null>(null),
     [lastBackup, setLastBackup] = useState(() => readLastBackup()),
     [protection, setProtection] = useState<StorageProtection>('unknown'),
-    [deleted, setDeleted] = useState<Workout | null>(null);
+    [deleted, setDeleted] = useState<Workout | null>(null),
+    [query, setQuery] = useState('');
   const completionIntent = useRef<{ id: string; at: number } | null>(null);
   const committed = useRef<Data | null>(null),
     automaticKey = useRef<string | null>(null),
@@ -236,7 +239,8 @@ function App() {
   }, [now, pending]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
   // Years of sessions would stall the switch to Progress, so they mount as they are reached.
-  const history = useBatches(data?.history.length ?? 0, tab === 'Progress' && !summaryId);
+  const matches = data && tab === 'Progress' ? searchHistory(data, query) : [];
+  const history = useBatches(matches.length, tab === 'Progress' && !summaryId);
   // Completion marks for the shown week and the two a swipe can wrap into.
   const weekCards = useMemo(() => {
     if (!data || data.active) return { completions: {}, neighbors: undefined };
@@ -936,10 +940,26 @@ function App() {
                 <span>SETS COMPLETED</span>
               </section>
             </div>
+            {data.history.length > 0 && <TrainingMonth data={data} now={now} />}
             <div className="section-title">
               <h2>Workout history</h2>
               <span>ALL TIME</span>
             </div>
+            {data.history.length > 0 && (
+              <input
+                type="search"
+                className="history-search"
+                aria-label="Search history"
+                placeholder="Search by exercise or workout"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            )}
+            {data.history.length > 0 && !matches.length && (
+              <p className="muted" role="status">
+                No sessions match “{query.trim()}”.
+              </p>
+            )}
             {!data.history.length ? (
               <section className="card empty">
                 <Icon name="Progress" />
@@ -948,7 +968,7 @@ function App() {
                 <button onClick={() => setTab('Train')}>Go to Train →</button>
               </section>
             ) : (
-              data.history.slice(0, history.shown).map((w, i) => (
+              matches.slice(0, history.shown).map((w, i) => (
                 <section className="card" key={w.id + ':' + i}>
                   <p className="eyebrow">
                     {new Date(w.finished ?? w.started).toLocaleDateString(undefined, {
@@ -1006,42 +1026,46 @@ function App() {
                       ? `Streak: ${workoutStreakReason(w, now)}`
                       : 'Saved completed session · counts once per Europe/Vienna date, regardless of exercises or template.'}
                   </p>
-                  <label className="checkbox-label history-streak-exclusion">
-                    <input
-                      type="checkbox"
-                      checked={!!w.streakExcluded}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        change((d) => ({
-                          ...d,
-                          history: d.history.map((item) =>
-                            item.id === w.id ? { ...item, streakExcluded: checked } : item,
-                          ),
-                        }));
-                      }}
-                    />
-                    Exclude from Strength Streak (test or practice)
-                  </label>
-                  <button
-                    className="danger"
-                    onClick={() => {
-                      if (
-                        confirm(
-                          'Delete this saved workout? You can undo this until you close the app.',
-                        )
-                      ) {
-                        change((d) => ({ ...d, history: d.history.filter((_, j) => j !== i) }));
-                        setCelebration(null);
-                        setDeleted(w);
-                      }
-                    }}
-                  >
-                    Delete session
-                  </button>
+                  {!query.trim() && (
+                    <>
+                      <label className="checkbox-label history-streak-exclusion">
+                        <input
+                          type="checkbox"
+                          checked={!!w.streakExcluded}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            change((d) => ({
+                              ...d,
+                              history: d.history.map((item) =>
+                                item.id === w.id ? { ...item, streakExcluded: checked } : item,
+                              ),
+                            }));
+                          }}
+                        />
+                        Exclude from Strength Streak (test or practice)
+                      </label>
+                      <button
+                        className="danger"
+                        onClick={() => {
+                          if (
+                            confirm(
+                              'Delete this saved workout? You can undo this until you close the app.',
+                            )
+                          ) {
+                            change((d) => ({ ...d, history: d.history.filter((_, j) => j !== i) }));
+                            setCelebration(null);
+                            setDeleted(w);
+                          }
+                        }}
+                      >
+                        Delete session
+                      </button>
+                    </>
+                  )}
                 </section>
               ))
             )}
-            {history.shown < data.history.length && (
+            {history.shown < matches.length && (
               <button ref={history.sentinel} className="full" onClick={history.more}>
                 Show older workouts
               </button>
