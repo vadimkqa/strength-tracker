@@ -97,7 +97,7 @@ for (const [width, height] of [
     );
     const d = await beginCards(page);
     const bubble = (await page.locator('.timer-bubble').boundingBox())!;
-    const add = (await page.getByRole('button', { name: '+ Add', exact: true }).boundingBox())!;
+    const add = (await page.getByRole('button', { name: 'Add exercise', exact: true }).boundingBox())!;
     expect(bubble.y + bubble.height).toBeLessThanOrEqual(add.y);
     await field(page).fill('0.125');
     for (const button of await strip(page).getByRole('button').all()) {

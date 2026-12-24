@@ -1,3 +1,4 @@
+import { Snowflake } from 'lucide-react';
 import { StreakFreezePanel, restRangeLabel } from './StreakFreezePanel';
 import { freezeStatus } from './streak-freeze';
 import { useState, useEffect } from 'react';
@@ -88,7 +89,7 @@ export function StreakDashboard({ data, now, busy, change }: Props) {
           <div className="freeze-hero-status">
             <strong>
               <span className="freeze-flake" aria-hidden="true">
-                ❄{' '}
+                <Snowflake />{' '}
               </span>
               {current?.status === 'frozen' ? 'Streak protected' : 'Rest period active'}
             </strong>

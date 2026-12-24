@@ -182,7 +182,7 @@ test('legacy backup active workout resumes and newly added exercise sets can be 
   await page.getByRole('button', { name: 'Train', exact: true }).click();
   await expect(page.getByLabel('Weight Legacy press set 1', { exact: true })).toHaveValue('70');
   await expect(page.getByRole('button', { name: 'START SET', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add exercise', exact: true }).click();
   await page.getByLabel('Exercise name').fill('New exercise');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Select New exercise set 2', exact: true }).click();

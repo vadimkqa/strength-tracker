@@ -55,13 +55,13 @@ test('a known exercise is added from suggestions and cancelling changes nothing'
   await page.getByRole('button', { name: /^START WORKOUT/ }).click();
   const cards = page.locator('.exercise-card');
   const before = await cards.count();
-  await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add exercise', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add exercise' });
   await expect(dialog.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(cards).toHaveCount(before);
-  await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add exercise', exact: true }).click();
   await dialog.getByLabel('Exercise name').fill('incline');
   await dialog.getByRole('button', { name: 'Incline Chest Press', exact: true }).click();
   await expect(cards).toHaveCount(before + 1);

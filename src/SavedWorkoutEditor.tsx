@@ -1,3 +1,4 @@
+import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { type Data, type Workout, newSet, formatTime } from './data';
 import { wall, instant } from './corrections';
@@ -202,7 +203,7 @@ export function SavedWorkoutEditor({
                           })
                         }
                       >
-                        −
+                        <Minus />
                       </button>
                       {variants && (
                         <select
@@ -237,7 +238,7 @@ export function SavedWorkoutEditor({
                     })
                   }
                 >
-                  + Add set
+                  <Plus /> Add set
                 </button>
               </section>
             );

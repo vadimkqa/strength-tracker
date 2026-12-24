@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { extractDocument, textDocument, type ExtractedDocument } from './importing/extraction';
 import { parseProgram } from './importing/parser';
 import { stableId, type TrainingProgram } from './importing/model';
@@ -361,7 +362,7 @@ export function PlanImporter({ onApply }: Props) {
                     )}
                   </div>
                   <span className="review-set-count">
-                    {row.sets ?? '?'} sets{ambiguous ? ' ⚠' : ''}
+                    {row.sets ?? '?'} sets{ambiguous && <TriangleAlert className="set-warning" />}
                   </span>
                 </summary>
                 <p className="eyebrow">

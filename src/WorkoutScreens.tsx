@@ -1,3 +1,4 @@
+import { Check, Dumbbell, Flag, Play, Square, Timer } from 'lucide-react';
 import { SetEditor, type SetTarget } from './SetInputNavigation';
 import { TimerBubble } from './TimerBubble';
 import { useDndContext } from '@dnd-kit/core';
@@ -136,7 +137,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
               aria-selected={c.screen === s}
               onClick={() => screen(s)}
             >
-              {s.toUpperCase()}
+              {s === 'timer' ? <Timer /> : <Dumbbell />} {s.toUpperCase()}
             </button>
           ))}
         </div>
@@ -254,7 +255,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
                 change((w) => logSelected(w, time));
               }}
             >
-              ✓ LOG
+              <Check /> LOG
             </button>
           )}
           <button
@@ -275,6 +276,13 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
               change((w) => (w.controller!.phase === 'set' ? stopSet(w, time) : startSet(w, time)));
             }}
           >
+            {label === 'STOP SET' ? (
+              <Square />
+            ) : /^START/.test(label) ? (
+              <Play />
+            ) : label === 'FINISH WORKOUT' ? (
+              <Flag />
+            ) : null}{' '}
             {label}
           </button>
         </div>

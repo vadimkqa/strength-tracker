@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useContext, useState } from 'react';
 import { WorkoutContext } from './Progression';
 import type { Exercise } from './data';
@@ -159,8 +160,8 @@ export function EquipmentControls({
                   </div>
                 </section>
               ))}
-              <button disabled={running} onClick={() => setNaming(null)}>
-                + Add variant
+              <button className="with-icon" disabled={running} onClick={() => setNaming(null)}>
+                <Plus /> Add variant
               </button>
               {running && <p>Stop the running set to change equipment.</p>}
               {naming !== undefined && (

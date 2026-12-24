@@ -179,8 +179,8 @@ for (const [width, height] of [
     const card = page.locator('.exercise-card').first();
     const add = card.getByRole('button', { name: 'Add set to Bench Press', exact: true }),
       remove = card.getByRole('button', { name: 'Remove set from Bench Press', exact: true });
-    await expect(add).toHaveText('+ Add set');
-    await expect(remove).toHaveText('− Remove set');
+    await expect(add).toHaveText('Add set');
+    await expect(remove).toHaveText('Remove set');
     await add.scrollIntoViewIfNeeded();
     for (const control of [add, remove]) {
       expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);

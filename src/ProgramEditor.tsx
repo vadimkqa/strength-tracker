@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { Data } from './data';
 import { ExerciseDialog } from './ExerciseDialog';
@@ -186,7 +187,7 @@ export function ProgramEditor({ data, change }: Props) {
                         change((d) => resizeTemplateSets(d, selected.id, i, (count ?? 1) - 1))
                       }
                     >
-                      −
+                      <Minus />
                     </button>
                     <button
                       aria-label={`More sets ${name}`}
@@ -195,7 +196,7 @@ export function ProgramEditor({ data, change }: Props) {
                         change((d) => resizeTemplateSets(d, selected.id, i, (count ?? 0) + 1))
                       }
                     >
-                      +
+                      <Plus />
                     </button>
                   </div>
                 </div>
@@ -205,14 +206,14 @@ export function ProgramEditor({ data, change }: Props) {
                     disabled={!i}
                     onClick={() => move(id, -1)}
                   >
-                    ↑ Move up
+                    <ArrowUp /> Move up
                   </button>
                   <button
                     aria-label={`Move ${name} later`}
                     disabled={i === entry.templates[selected.id].length - 1}
                     onClick={() => move(id, 1)}
                   >
-                    ↓ Move down
+                    <ArrowDown /> Move down
                   </button>
                 </div>
               </div>

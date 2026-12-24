@@ -1,3 +1,4 @@
+import { ArrowRight, Check } from 'lucide-react';
 import { useImperativeHandle, useRef, type Ref, type ReactNode } from 'react';
 import { carouselWorkouts, templateKey, type Rotation } from './workouts';
 import type { TrainingProgram } from './importing/model';
@@ -220,7 +221,11 @@ export function WorkoutCarousel({
                 }}
               />
               <span className="stack-peek-label" aria-hidden="true">
-                {done?.completed && <span className="peek-completion">✓</span>}
+                {done?.completed && (
+                  <span className="peek-completion">
+                    <Check />
+                  </span>
+                )}
                 {card.name}
               </span>
               <div className="stack-card-top">
@@ -239,7 +244,7 @@ export function WorkoutCarousel({
                     aria-label={`${card.name} completed for ${done.date}`}
                   >
                     <span className="completion-check" aria-hidden="true">
-                      ✓
+                      <Check />
                     </span>
                     <span className="completion-label">Completed</span>
                   </span>
@@ -260,7 +265,7 @@ export function WorkoutCarousel({
                     {rows.length} exercises{cores ? ` · ${cores} core` : ''}
                     {optional ? ` · ${optional} optional` : ''}
                   </span>
-                  <span aria-hidden="true">→</span>
+                  <ArrowRight />
                 </div>
               </div>
               {position === 'front' && <div className="home-card-controls">{children}</div>}

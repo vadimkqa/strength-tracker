@@ -1,3 +1,4 @@
+import { Check, ChevronDown, Pencil, TrendingUp } from 'lucide-react';
 import { SavedWorkoutEditor } from './SavedWorkoutEditor';
 import { equipmentName } from './equipment';
 import { useEffect, useRef, useState } from 'react';
@@ -65,8 +66,8 @@ export function WorkoutCompletion({
           <time dateTime={new Date(w.finished!).toISOString()}>{date}</time>
           <span className="completion-intensity">{intensity}</span>
         </p>
-        <button className="history-summary-button" onClick={() => setEditing(true)}>
-          <span aria-hidden="true">✎ </span>Edit Workout
+        <button className="history-summary-button with-icon" onClick={() => setEditing(true)}>
+          <Pencil /> Edit Workout
         </button>
         {w.notes && <p>{w.notes}</p>}
       </div>
@@ -99,7 +100,7 @@ export function WorkoutCompletion({
               </b>
               <small>Review your logged sets</small>
             </span>
-            <span aria-hidden="true">⌄</span>
+            <ChevronDown className="completion-chevron" />
           </summary>
           <div className="completion-exercise-list">
             {w.exercises.map((e) => (
@@ -142,9 +143,7 @@ export function WorkoutCompletion({
       </section>
       <section className="card completion-prs" aria-labelledby="completion-prs-title">
         <div className="completion-section-heading">
-          <svg className="completion-pr-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m5 17 12-12M7 5h10v10" />
-          </svg>
+          <TrendingUp className="completion-pr-icon" />
           <h2 id="completion-prs-title">Personal records</h2>
         </div>
         {receipt.records.length ? (
@@ -188,8 +187,8 @@ export function WorkoutCompletion({
         <p className="muted">{streak.message}</p>
         {streak.weeklyUnlocked && (
           <p className="completion-week-success">
-            ✓ Weekly target complete · {streak.current} {streak.current === 1 ? 'week' : 'weeks'}{' '}
-            strong
+            <Check /> Weekly target complete · {streak.current}{' '}
+            {streak.current === 1 ? 'week' : 'weeks'} strong
           </p>
         )}
         {streak.achievements.map((level) => (

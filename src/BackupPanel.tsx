@@ -1,3 +1,4 @@
+import { CloudUpload, History } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Data } from './data';
 import type { StorageProtection } from './data-protection';
@@ -128,11 +129,11 @@ export function BackupPanel({
         </span>
       </p>
       <button
-        className="primary full"
+        className="primary full with-icon"
         onClick={() => void save()}
         disabled={!available || saving || reading}
       >
-        {saving ? 'Opening save options…' : 'Save Data'}
+        <CloudUpload /> {saving ? 'Opening save options…' : 'Save Data'}
       </button>
       <p className="muted backup-instructions">
         On iPhone, choose <strong>Save to Files</strong> in the Share sheet, then your iCloud Drive
@@ -194,11 +195,11 @@ export function BackupPanel({
         </p>
       </details>
       <button
-        className="full"
+        className="full with-icon"
         disabled={saving || reading}
         onClick={() => fileInput.current?.click()}
       >
-        Restore Data ↑
+        <History /> Restore Data
       </button>
       <input
         ref={fileInput}

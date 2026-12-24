@@ -209,7 +209,7 @@ test('exercise editing/addition, screen navigation, undo, discard and explicit h
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.exercise-card').first()).toContainText('90s rest');
   await expect(page.getByRole('heading', { name: 'Custom Press', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add exercise', exact: true }).click();
   await page.getByLabel('Exercise name').fill('Cable Crunch');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Cable Crunch', exact: true })).toBeVisible();

@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { equipmentKey, initialVariant } from './equipment';
 import { VariantPicker } from './EquipmentControls';
 import { ProgressionTimeline } from './Progression';
@@ -186,7 +187,7 @@ function ProgressChart({
               onClick={() => choose(selected - 1)}
               aria-label="Previous chart session"
             >
-              ←
+              <ChevronLeft />
             </button>
             <label>
               Logged session
@@ -207,7 +208,7 @@ function ProgressChart({
               onClick={() => choose(selected + 1)}
               aria-label="Next chart session"
             >
-              →
+              <ChevronRight />
             </button>
           </div>
           <p className="muted">
@@ -252,8 +253,8 @@ function Detail({
     assisted = first.kind === 'assisted';
   return (
     <div className="pr-detail">
-      <button className="pr-back" onClick={back}>
-        ← All records
+      <button className="pr-back with-icon" onClick={back}>
+        <ArrowLeft /> All records
       </button>
       <div className="page-title">
         <p className="eyebrow">YOUR EXERCISE HISTORY</p>
@@ -464,7 +465,9 @@ export function RecordsDashboard({
           />
         ) : (
           <>
-            <button onClick={() => setSelected(null)}>← All records</button>
+            <button className="with-icon" onClick={() => setSelected(null)}>
+              <ArrowLeft /> All records
+            </button>
             <p role="status" className="muted">
               {group && 'No previous performance. '}No completed sets for this exercise with the
               selected intensity. Choose All sessions to see its history.
@@ -553,7 +556,7 @@ export function RecordsDashboard({
                       disabled={busy}
                       onClick={() => prefs((ids) => toggleFavorite(ids, r.id))}
                     >
-                      {favorite ? '★' : '☆'}
+                      <Star />
                     </button>
                     <button
                       className="pr-open"
@@ -571,7 +574,7 @@ export function RecordsDashboard({
                         </span>
                       </span>
                       <Sparkline record={r} />
-                      <span aria-hidden="true">›</span>
+                      <ChevronRight />
                     </button>
                     {reordering && favorite && (
                       <div className="pr-reorder">
@@ -580,14 +583,14 @@ export function RecordsDashboard({
                           disabled={busy || index === 0}
                           onClick={() => prefs((ids) => moveFavorite(ids, r.id, -1))}
                         >
-                          ↑
+                          <ArrowUp />
                         </button>
                         <button
                           aria-label={`Move ${r.name} down`}
                           disabled={busy || index === favorites.length - 1}
                           onClick={() => prefs((ids) => moveFavorite(ids, r.id, 1))}
                         >
-                          ↓
+                          <ArrowDown />
                         </button>
                       </div>
                     )}

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { Data } from './data';
 import { localDate } from './calendar';
@@ -25,7 +26,7 @@ export function TrainingMonth({ data, now }: { data: Data; now: number }) {
     <section className="card training-month" aria-labelledby="month-title">
       <div className="month-head">
         <button type="button" aria-label="Previous month" onClick={() => step(-1)}>
-          ‹
+          <ChevronLeft />
         </button>
         <div>
           <h2 id="month-title">{format(month + '-01', { month: 'long', year: 'numeric' })}</h2>
@@ -39,7 +40,7 @@ export function TrainingMonth({ data, now }: { data: Data; now: number }) {
           disabled={month >= current}
           onClick={() => step(1)}
         >
-          ›
+          <ChevronRight />
         </button>
       </div>
       <div className="month-grid">
