@@ -14,6 +14,8 @@ import {
   validLog,
 } from './controller';
 import { useWakeLock } from './useWakeLock';
+import { BAR_KG, platesPerSide, usesBarbell } from './plates';
+import { weightValue } from './weight';
 interface Props {
   workout: Workout;
   now: number;
@@ -54,6 +56,8 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
   const ex = w.exercises.find((e) => e.id === pointer?.exerciseId);
   const set = findSet(w, pointer);
   const index = ex?.sets.findIndex((s) => s.id === pointer?.setId) ?? -1;
+  const load = set ? weightValue(set.weight) : null;
+  const plates = load !== null && ex && usesBarbell(ex.name) ? platesPerSide(load) : null;
   const pending = pendingLogs(w);
   const label =
     c.phase === 'set'
@@ -191,6 +195,20 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
                 ? `Set ${set.prescription ? (set.prescription.number ?? '?') : index + 1}`
                 : 'Finish when you are ready'}
             </p>
+            {set && !set.done && !set.skipped && load !== null && Number(set.reps) > 0 && (
+              <div className="next-load">
+                <strong>
+                  {set.weight} kg × {set.reps}
+                </strong>
+                {plates && (
+                  <span>
+                    {plates.length
+                      ? `Per side: ${plates.join(' + ')} kg · ${BAR_KG} kg bar`
+                      : `Empty ${BAR_KG} kg bar`}
+                  </span>
+                )}
+              </div>
+            )}
             <p className="eyebrow">TOTAL WORKOUT</p>
             <strong className="total-stopwatch" aria-label="Total workout duration">
               {stopwatch(now - w.started)}

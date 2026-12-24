@@ -4435,3 +4435,84 @@ nav button.active svg {
 .workout-floating-action .quick-log:disabled {
   opacity: 0.45;
 }
+
+/* Next set on the timer screen. */
+.next-load {
+  margin: 4px 0 12px;
+}
+.next-load strong {
+  display: block;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.next-load span {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* Training month: one hue marks trained days; today is outlined. */
+.month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+}
+.month-head h2,
+.month-head p {
+  margin: 0;
+}
+.month-head button {
+  min-width: 44px;
+  font-size: 22px;
+}
+.month-head button:disabled {
+  opacity: 0.35;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.month-weekday {
+  font-size: 11px;
+  color: var(--muted);
+}
+.month-day {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.month-day.today {
+  border-color: #a678ff;
+}
+button.month-day.trained {
+  background: #6a4fb0;
+  color: #fff;
+  font-weight: 650;
+}
+button.month-day.trained[aria-pressed='true'] {
+  background: #a678ff;
+  color: #101114;
+}
+.month-picked {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+.history-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--hairline);
+  font-size: 16px;
+}
