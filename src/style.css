@@ -4432,8 +4432,11 @@ nav button.active svg {
   color: var(--text);
   font-size: 13px;
 }
+/* Stay solid while disabled: the list scrolls underneath. */
 .workout-floating-action .quick-log:disabled {
-  opacity: 0.45;
+  opacity: 1;
+  border-color: var(--border);
+  color: #6f6c8a;
 }
 
 /* Next set on the timer screen. */
@@ -4561,4 +4564,38 @@ button.month-day.trained[aria-pressed='true'] {
   .exercise-dialog[open] {
     animation: none;
   }
+}
+
+/* Best and recent sessions, one line per session. */
+.exercise-insights {
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.exercise-insights ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.exercise-insights li {
+  display: flex;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+}
+.exercise-insights time {
+  flex: 0 0 54px;
+  color: var(--muted);
+}
+.exercise-insights span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.set-record {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #3ee6a8;
+  color: #101114;
+  font-size: 11px;
 }

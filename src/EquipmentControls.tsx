@@ -9,6 +9,7 @@ import {
   type Equipment,
 } from './equipment';
 import { switchEquipment } from './performance';
+import { ExerciseDialog } from './ExerciseDialog';
 
 export function VariantPicker({
   variants,
@@ -64,7 +65,9 @@ export function EquipmentControls({
   edit: () => void;
 }) {
   const context = useContext(WorkoutContext);
-  const [manage, setManage] = useState(false);
+  const [manage, setManage] = useState(false),
+    // null adds a new variant; undefined keeps the dialog closed.
+    [naming, setNaming] = useState<Variant | null | undefined>();
   if (!context) return null;
   const { data, change } = context;
   const key = recordIdentity(e);
@@ -87,16 +90,7 @@ export function EquipmentControls({
       return d;
     });
   }
-  function nameVariant(v?: Variant) {
-    const name = prompt(
-      v?.id === ORIGINAL ? 'Name the equipment used for your original sets' : 'Equipment name',
-      v?.name ?? '',
-    )?.trim();
-    if (!name) return;
-    if (group.variants.some((x) => x.id !== v?.id && x.name.toLowerCase() === name.toLowerCase())) {
-      alert('This equipment name is already in use.');
-      return;
-    }
+  function nameVariant(name: string, v?: Variant | null) {
     const variants = v
       ? group.variants.map((x) => (x.id === v.id ? { ...x, name } : x))
       : [...group.variants, { id: crypto.randomUUID(), name }];
@@ -140,7 +134,7 @@ export function EquipmentControls({
                     <button
                       disabled={running}
                       aria-label={'Rename ' + v.name}
-                      onClick={() => nameVariant(v)}
+                      onClick={() => setNaming(v)}
                     >
                       Rename
                     </button>
@@ -165,10 +159,27 @@ export function EquipmentControls({
                   </div>
                 </section>
               ))}
-              <button disabled={running} onClick={() => nameVariant()}>
+              <button disabled={running} onClick={() => setNaming(null)}>
                 + Add variant
               </button>
               {running && <p>Stop the running set to change equipment.</p>}
+              {naming !== undefined && (
+                <ExerciseDialog
+                  title={
+                    naming?.id === ORIGINAL
+                      ? 'Name the equipment used for your original sets'
+                      : naming
+                        ? 'Rename equipment'
+                        : 'Add equipment'
+                  }
+                  action="Save"
+                  label="Equipment name"
+                  name={naming?.name}
+                  taken={group.variants.filter((v) => v.id !== naming?.id).map((v) => v.name)}
+                  submit={(name) => nameVariant(name, naming)}
+                  close={() => setNaming(undefined)}
+                />
+              )}
             </>
           )}
         </div>
