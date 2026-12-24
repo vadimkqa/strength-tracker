@@ -5,7 +5,7 @@ import { configureCalendar } from '../src/auto-selection';
 import { applyProgram } from '../src/importing/saving';
 import { parseProgram } from '../src/importing/parser';
 import { textDocument } from '../src/importing/extraction';
-import { stored } from './exercise-fixture';
+import { advanceClock, stored } from './exercise-fixture';
 import { mkdirSync } from 'node:fs';
 import type { Data } from '../src/data';
 function fixture() {
@@ -145,11 +145,23 @@ test('saved completion, deletion and validated backup restore immediately update
   });
   await seed(page, d, '2026-11-10');
   await page.getByRole('button', { name: /^START WORKOUT/ }).click();
-  await page.getByLabel('Reps Press set 1', { exact: true }).fill('8');
-  await page.getByLabel('Weight Press set 1', { exact: true }).fill('20');
+  // Tap first, as a person does: in WebKit, focus from a script can leave a render pending that
+  // lands inside the input event and discards the value.
+  for (const [label, value] of [
+    ['Reps Press set 1', '8'],
+    ['Weight Press set 1', '20'],
+  ]) {
+    const field = page.getByLabel(label, { exact: true });
+    await field.tap();
+    await field.fill(value);
+    await expect(field).toHaveValue(value);
+  }
   await page.getByRole('button', { name: 'Done editing Press', exact: true }).click();
+  // The action button returns to its place shortly after the keyboard closes.
+  await expect(page.locator('html')).not.toHaveAttribute('data-workout-keyboard');
   await page.getByRole('button', { name: 'START SET', exact: true }).click();
-  await page.clock.setSystemTime(noon('2026-11-10') + 3000);
+  // Relative: a fixed time can fall before START SET on a slow machine and look like a double tap.
+  await advanceClock(page, 3000);
   await page.getByRole('button', { name: 'STOP SET', exact: true }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Finish & save workout', exact: true }).click();
@@ -160,6 +172,7 @@ test('saved completion, deletion and validated backup restore immediately update
   await expect(page.locator('.pagination button')).toHaveCount(2);
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
   page.once('dialog', (dialog) => dialog.accept());
+  await page.getByText('Session options', { exact: true }).first().click();
   await page.getByRole('button', { name: 'Delete session', exact: true }).click();
   await page.getByRole('button', { name: 'Train', exact: true }).click();
   await expect(page.locator('.stack-front.is-completed')).toHaveCount(0);

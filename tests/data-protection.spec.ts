@@ -47,7 +47,8 @@ test('a deleted session can be undone after changing tabs and stays restored aft
   await seed(page, [1, 2, 3]);
   page.on('dialog', (dialog) => dialog.accept());
   await expect(page.locator('.backup-reminder')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Delete session', exact: true }).nth(1).click();
+  await page.getByText('Session options', { exact: true }).nth(1).click();
+  await page.getByRole('button', { name: 'Delete session', exact: true }).click();
   const undo = page.getByRole('button', { name: 'Undo', exact: true });
   await expect(undo).toBeInViewport();
   expect(await titles(page)).toEqual(['Session 1', 'Session 3']);

@@ -61,6 +61,7 @@ import { useBatches } from './batches';
 import { WeeklyProgress } from './WeeklyProgress';
 import { TrainingMonth } from './TrainingMonth';
 import { searchHistory } from './history-search';
+import { ExerciseDialog, knownExercises } from './ExerciseDialog';
 import { createRoot } from 'react-dom/client';
 import {
   loadData,
@@ -161,7 +162,8 @@ function App() {
     [lastBackup, setLastBackup] = useState(() => readLastBackup()),
     [protection, setProtection] = useState<StorageProtection>('unknown'),
     [deleted, setDeleted] = useState<Workout | null>(null),
-    [query, setQuery] = useState('');
+    [query, setQuery] = useState(''),
+    [adding, setAdding] = useState(false);
   const completionIntent = useRef<{ id: string; at: number } | null>(null);
   const committed = useRef<Data | null>(null),
     automaticKey = useRef<string | null>(null),
@@ -814,18 +816,23 @@ function App() {
                   </div>
                   <div className="active-workout-tools">
                     {' '}
-                    <button
-                      onClick={() => {
-                        const name = prompt('New exercise name');
-                        if (name?.trim())
+                    <button onClick={() => setAdding(true)}>+ Add</button>
+                    {adding && (
+                      <ExerciseDialog
+                        title="Add exercise"
+                        action="Add"
+                        names={knownExercises(data).filter(
+                          (n) => !active.exercises.some((e) => e.name === n),
+                        )}
+                        submit={(name) =>
                           activeChange((w) => ({
                             ...w,
-                            exercises: [...w.exercises, prepareAddedExercise(w, name.trim(), data)],
-                          }));
-                      }}
-                    >
-                      + Add
-                    </button>
+                            exercises: [...w.exercises, prepareAddedExercise(w, name, data)],
+                          }))
+                        }
+                        close={() => setAdding(false)}
+                      />
+                    )}
                   </div>
                 </div>
                 <p className="workout-duration muted">
@@ -1021,47 +1028,53 @@ function App() {
                       </div>
                     ))}
                   </details>
-                  <p className="streak-eligibility muted">
-                    {workoutStreakReason(w, now)
-                      ? `Streak: ${workoutStreakReason(w, now)}`
-                      : 'Saved completed session · counts once per Europe/Vienna date, regardless of exercises or template.'}
-                  </p>
-                  {!query.trim() && (
-                    <>
-                      <label className="checkbox-label history-streak-exclusion">
-                        <input
-                          type="checkbox"
-                          checked={!!w.streakExcluded}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            change((d) => ({
-                              ...d,
-                              history: d.history.map((item) =>
-                                item.id === w.id ? { ...item, streakExcluded: checked } : item,
-                              ),
-                            }));
+                  <details className="session-options">
+                    <summary>Session options</summary>
+                    <p className="streak-eligibility muted">
+                      {workoutStreakReason(w, now)
+                        ? `Streak: ${workoutStreakReason(w, now)}`
+                        : 'Saved completed session · counts once per Europe/Vienna date, regardless of exercises or template.'}
+                    </p>
+                    {!query.trim() && (
+                      <>
+                        <label className="checkbox-label history-streak-exclusion">
+                          <input
+                            type="checkbox"
+                            checked={!!w.streakExcluded}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              change((d) => ({
+                                ...d,
+                                history: d.history.map((item) =>
+                                  item.id === w.id ? { ...item, streakExcluded: checked } : item,
+                                ),
+                              }));
+                            }}
+                          />
+                          Exclude from Strength Streak (test or practice)
+                        </label>
+                        <button
+                          className="danger"
+                          onClick={() => {
+                            if (
+                              confirm(
+                                'Delete this saved workout? You can undo this until you close the app.',
+                              )
+                            ) {
+                              change((d) => ({
+                                ...d,
+                                history: d.history.filter((_, j) => j !== i),
+                              }));
+                              setCelebration(null);
+                              setDeleted(w);
+                            }
                           }}
-                        />
-                        Exclude from Strength Streak (test or practice)
-                      </label>
-                      <button
-                        className="danger"
-                        onClick={() => {
-                          if (
-                            confirm(
-                              'Delete this saved workout? You can undo this until you close the app.',
-                            )
-                          ) {
-                            change((d) => ({ ...d, history: d.history.filter((_, j) => j !== i) }));
-                            setCelebration(null);
-                            setDeleted(w);
-                          }
-                        }}
-                      >
-                        Delete session
-                      </button>
-                    </>
-                  )}
+                        >
+                          Delete session
+                        </button>
+                      </>
+                    )}
+                  </details>
                 </section>
               ))
             )}

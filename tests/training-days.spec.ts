@@ -101,20 +101,18 @@ test('Sunday make-up qualifies despite missed Saturday; multiple different sessi
   await page.screenshot({ path: 'test-results/training-days-make-up.png' });
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
   // Excluding one of two sessions on Sunday leaves that date credited; excluding both removes it.
-  const sunday = page
-    .getByRole('heading', { name: 'Sunday make-up', exact: true })
-    .locator('..')
-    .locator('.history-streak-exclusion input');
-  await sunday.check();
+  const sunday = page.getByRole('heading', { name: 'Sunday make-up', exact: true }).locator('..');
+  await sunday.getByText('Session options', { exact: true }).click();
+  await sunday.locator('.history-streak-exclusion input').check();
   await stored(page);
   await page.getByRole('button', { name: 'PRs', exact: true }).click();
   await expect(page.getByTestId('weekly-progress')).toHaveText('4 / 4');
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
-  await page
+  const extra = page
     .getByRole('heading', { name: 'Extra workout same date', exact: true })
-    .locator('..')
-    .locator('.history-streak-exclusion input')
-    .check();
+    .locator('..');
+  await extra.getByText('Session options', { exact: true }).click();
+  await extra.locator('.history-streak-exclusion input').check();
   await stored(page);
   await page.getByRole('button', { name: 'PRs', exact: true }).click();
   await expect(page.getByTestId('weekly-progress')).toHaveText('3 / 4');

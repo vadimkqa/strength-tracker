@@ -27,11 +27,13 @@ test('the calendar shows training days and history can be searched', async ({ pa
   const search = page.getByRole('searchbox', { name: 'Search history' });
   await search.fill('legs');
   await expect(page.locator('main h3')).toHaveText(['Sunday · Legs']);
+  await page.getByText('Session options', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Delete session' })).toHaveCount(0);
   await search.fill('zzz');
   await expect(page.getByText('No sessions match')).toBeVisible();
   await search.fill('');
-  await expect(page.getByRole('button', { name: 'Delete session' })).toHaveCount(2);
+  await page.getByText('Session options', { exact: true }).first().click();
+  await expect(page.getByRole('button', { name: 'Delete session' })).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -44,4 +46,23 @@ test('the timer shows the next barbell load per side', async ({ page }) => {
   await page.getByRole('tab', { name: 'TIMER', exact: true }).click();
   await expect(page.locator('.next-load')).toContainText('100 kg × 5');
   await expect(page.locator('.next-load')).toContainText('Per side: 25 + 15 kg');
+});
+
+test('a known exercise is added from suggestions and cancelling changes nothing', async ({
+  page,
+}) => {
+  await page.goto('/strength-tracker/');
+  await page.getByRole('button', { name: /^START WORKOUT/ }).click();
+  const cards = page.locator('.exercise-card');
+  const before = await cards.count();
+  await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add exercise' });
+  await expect(dialog.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(cards).toHaveCount(before);
+  await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await dialog.getByLabel('Exercise name').fill('incline');
+  await dialog.getByRole('button', { name: 'Incline Chest Press', exact: true }).click();
+  await expect(cards).toHaveCount(before + 1);
 });
