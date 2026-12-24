@@ -1,11 +1,12 @@
 import { EquipmentControls } from './EquipmentControls';
 import { ExerciseDialog } from './ExerciseDialog';
+import { exerciseInsights, newRecords } from './exercise-insights';
 import { equipmentName, performanceKey, recordIdentity, initialVariant } from './equipment';
 import { ExerciseProgression, WorkoutContext } from './Progression';
 import { normalizedWeight, weightDraft, weightValue } from './weight';
 import { advanceSetInput, SetEditor, SetInputNavigation } from './SetInputNavigation';
 import { removeLiveSet } from './live-sets';
-import { useState, useContext } from 'react';
+import { useState, useContext, useMemo } from 'react';
 import type { Exercise, Workout } from './data';
 import { cardExpanded, exerciseComplete, toggleExerciseCard } from './exercise-cards';
 import { positions, selectSet, skipSet, reconcile, validLog } from './controller';
@@ -41,6 +42,14 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
       : undefined);
   const [brokenImage, setBrokenImage] = useState('');
   const bodyId = `exercise-body-${e.id}`;
+  const history = context?.data.history,
+    insightKey = performanceKey(e);
+  const insights = useMemo(
+    // Only an open card shows them.
+    () => (open && history ? exerciseInsights(history, insightKey) : null),
+    [open, history, insightKey],
+  );
+  const records = newRecords(e, insightKey, insights?.best ?? null);
   function modify(fn: (exercise: Exercise, w: Workout) => void) {
     change((w) => {
       const exercise = w.exercises.find((x) => x.id === e.id);
@@ -325,6 +334,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                         : 'No previous performance'}
                     </span>
                   )}
+                  {records.has(s) && <strong className="set-record">New PR</strong>}
                   {s.skipped && <small className="set-skip-label">Skipped · not completed</small>}
                   {s.prescription && (
                     <small className="prescription-per-set">
@@ -352,6 +362,27 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
           {e.alternatives?.length ? (
             <p className="muted">Alternatives: {e.alternatives.join(' OR ')}</p>
           ) : null}
+          {insights?.best && (
+            <details className="exercise-insights">
+              <summary>
+                Best {insights.best.weight} kg × {insights.best.reps}
+              </summary>
+              <ul aria-label={`Recent sessions of ${e.name}`}>
+                {insights.recent.map((session, i) => (
+                  <li key={i}>
+                    <time>
+                      {new Date(session.at).toLocaleDateString(undefined, {
+                        timeZone: 'Europe/Vienna',
+                        day: 'numeric',
+                        month: 'short',
+                      })}
+                    </time>
+                    <span>{session.sets.map((s) => `${s.weight} × ${s.reps}`).join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="exercise-card-footer">
             {e.notes && (
               <details className="prescription-notes">

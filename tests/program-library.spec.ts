@@ -63,8 +63,9 @@ test('program/week/session hierarchy edits only one program and starts the exact
   await expect(page.locator('.program-exercise')).toContainText('3 sets');
   await page.locator('#program-week').selectOption('1');
   await expect(page.getByLabel('Exercise 1 name', { exact: true })).toHaveValue('Weighted Dip');
-  page.once('dialog', (d) => d.accept('My Training Program'));
   await page.getByRole('button', { name: 'Rename program', exact: true }).click();
+  await page.getByLabel('Program name').fill('My Training Program');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('#training-program')).toContainText('My Training Program');
   await page.locator('#training-program').selectOption(f.beta);
   await expect(page.locator('#program-week')).toHaveCount(0);

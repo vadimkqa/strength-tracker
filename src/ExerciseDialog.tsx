@@ -24,6 +24,10 @@ export function suggestExercises(names: string[], query: string, limit = 6) {
 interface Props {
   title: string;
   action: string;
+  /** What is being named, e.g. "Equipment name". */
+  label?: string;
+  /** Names already in use, which cannot be chosen again. */
+  taken?: string[];
   name?: string;
   /** Omit to leave rest out of the form. */
   rest?: number | null;
@@ -31,7 +35,16 @@ interface Props {
   submit: (name: string, rest: number | null) => void;
   close: () => void;
 }
-export function ExerciseDialog({ title, action, name = '', rest, names = [], ...props }: Props) {
+export function ExerciseDialog({
+  title,
+  action,
+  label = 'Exercise name',
+  taken = [],
+  name = '',
+  rest,
+  names = [],
+  ...props
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState(name),
     [seconds, setSeconds] = useState(rest == null ? '' : String(rest));
@@ -42,8 +55,9 @@ export function ExerciseDialog({ title, action, name = '', rest, names = [], ...
   }, []);
   const suggestions = text === name && name ? [] : suggestExercises(names, text);
   const validRest = seconds.trim() === '' || (Number(seconds) >= 0 && Number(seconds) <= 3600);
+  const duplicate = taken.some((n) => n.toLowerCase() === text.trim().toLowerCase());
   function save(value: string) {
-    if (!value.trim() || !validRest) return;
+    if (!value.trim() || !validRest || duplicate) return;
     props.submit(value.trim(), seconds.trim() === '' ? null : Math.round(Number(seconds)));
     props.close();
   }
@@ -68,7 +82,7 @@ export function ExerciseDialog({ title, action, name = '', rest, names = [], ...
       >
         <h2>{title}</h2>
         <label>
-          Exercise name
+          {label}
           <input
             autoFocus
             autoComplete="off"
@@ -77,6 +91,11 @@ export function ExerciseDialog({ title, action, name = '', rest, names = [], ...
             onChange={(e) => setText(e.target.value)}
           />
         </label>
+        {duplicate && (
+          <p className="import-warning" role="alert">
+            This name is already in use.
+          </p>
+        )}
         {suggestions.length > 0 && (
           <div className="exercise-suggestions" role="group" aria-label="Suggestions">
             {suggestions.map((n) => (
@@ -104,7 +123,7 @@ export function ExerciseDialog({ title, action, name = '', rest, names = [], ...
           <button type="button" onClick={props.close}>
             Cancel
           </button>
-          <button className="primary" disabled={!text.trim() || !validRest}>
+          <button className="primary" disabled={!text.trim() || !validRest || duplicate}>
             {action}
           </button>
         </div>

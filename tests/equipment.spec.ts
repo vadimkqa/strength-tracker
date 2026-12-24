@@ -6,8 +6,9 @@ import { recordIdentity } from '../src/equipment';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const edit = (page: Page) => button(page, 'Edit Bench Press').click();
 async function nameVariant(page: Page, action: string, name: string) {
-  page.once('dialog', (dialog) => dialog.accept(name));
   await button(page, action).click();
+  await page.getByLabel('Equipment name').fill(name);
+  await button(page, 'Save').click();
 }
 async function configure(page: Page) {
   await edit(page);

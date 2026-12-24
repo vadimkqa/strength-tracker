@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Data } from './data';
+import { ExerciseDialog } from './ExerciseDialog';
 import {
   activateProgram,
   currentProgram,
@@ -16,6 +17,7 @@ interface Props {
 }
 export function ProgramEditor({ data, change }: Props) {
   const entry = currentProgram(data)!;
+  const [renaming, setRenaming] = useState(false);
   const [selection, setSelection] = useState<{ program: string; week: number; key: string } | null>(
     null,
   );
@@ -89,15 +91,19 @@ export function ProgramEditor({ data, change }: Props) {
           </option>
         ))}
       </select>
-      <button
-        className="small program-rename"
-        onClick={() => {
-          const name = prompt('Program name', entry.name);
-          if (name !== null) change((d) => renameProgram(d, entry.id, name));
-        }}
-      >
+      <button className="small program-rename" onClick={() => setRenaming(true)}>
         Rename program
       </button>
+      {renaming && (
+        <ExerciseDialog
+          title="Rename program"
+          action="Save"
+          label="Program name"
+          name={entry.name}
+          submit={(name) => change((d) => renameProgram(d, entry.id, name))}
+          close={() => setRenaming(false)}
+        />
+      )}
       <p className="muted" role="status">
         Active on Train: {entry.name}
       </p>

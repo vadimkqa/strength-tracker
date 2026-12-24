@@ -45,6 +45,7 @@ Playwright uses the environment's `/usr/bin/chromium`. On another machine, insta
 - Deleting a saved session offers **Undo** in Progress until it is dismissed, another session is deleted, or the app closes. Undo reinserts only that session and leaves later changes alone.
 - Progress mounts saved sessions in batches of 15 as you scroll; nothing is removed from storage or exports.
 - Progress shows a month calendar of trained days (Europe/Vienna) and searches history by workout or exercise name (search results are view-only). The Timer tab shows the next set, with plates per side for straight-bar lifts on a 20 kg bar. All read-only.
+- During a workout each exercise shows its best set and up to five recent sessions for the same equipment, and a logged set that beats the record is marked **New PR**. First performances and assisted loads are never marked.
 - Exports contain the full current state and remain compatible with the v1 shape. Keep external backups: browser storage can be cleared or evicted. Photos and app assets are precached; saved workouts remain device-local.
 - Browsers with Web Locks allow only one editing tab at a time to avoid stale-tab writes. A failed save remains visible, with retry and export controls.
 - Storage is scoped to the origin. A new preview URL cannot access data from your old site. Export from the old site and merge the backup into Settings if changing origins.
