@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Workout } from './data';
 import {
   findSet,
+  isDoubleTap,
   logSelected,
   pendingLogs,
   restTarget,
@@ -248,7 +249,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
               disabled={!validLog(set) || !!set.needsLogging}
               onClick={() => {
                 const time = Date.now();
-                if (time - busy.current < 650) return;
+                if (isDoubleTap(time, busy.current, 650)) return;
                 busy.current = time;
                 change((w) => logSelected(w, time));
               }}
@@ -264,7 +265,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
                 return;
               }
               const time = Date.now();
-              if (time - busy.current < 650) return;
+              if (isDoubleTap(time, busy.current, 650)) return;
               busy.current = time;
 
               if (label === 'COMPLETE LOGGING' || label === 'SELECT UNFINISHED SET') {
