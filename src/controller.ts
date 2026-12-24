@@ -81,10 +81,14 @@ export function selectSet(w: Workout, p: Position) {
   if (!findSet(w, p)) throw Error('Set no longer exists.');
   w.controller!.selected = p;
 }
+/** A clock corrected backwards gives a negative interval, which must not swallow real taps. */
+export function isDoubleTap(now: number, last: number | undefined, within = 600) {
+  return last !== undefined && now >= last && now - last < within;
+}
 export function startSet(input: Workout, now = Date.now()) {
   const w = ensureController(input),
     c = w.controller!;
-  if (c.phase === 'set' || (c.lastActionAt !== undefined && now - c.lastActionAt < 600)) return w;
+  if (c.phase === 'set' || isDoubleTap(now, c.lastActionAt)) return w;
   const s = findSet(w, c.selected);
   if (!s) throw Error('Select an unfinished set.');
   if (s.done || s.skipped || s.needsLogging)
@@ -106,15 +110,12 @@ export function startSet(input: Workout, now = Date.now()) {
 export function stopSet(input: Workout, now = Date.now()) {
   const w = ensureController(input),
     c = w.controller!;
-  if (
-    c.phase !== 'set' ||
-    !c.running ||
-    (c.lastActionAt !== undefined && now - c.lastActionAt < 600)
-  )
-    return w;
+  if (c.phase !== 'set' || !c.running || isDoubleTap(now, c.lastActionAt)) return w;
   const p = c.running,
     s = findSet(w, p)!;
-  s.timing = { started: c.phaseStarted, ended: now, durationMs: Math.max(0, now - c.phaseStarted) };
+  // If the clock moved back, the real length is unknown: save zero, not an end before the start.
+  const ended = Math.max(now, c.phaseStarted);
+  s.timing = { started: c.phaseStarted, ended, durationMs: ended - c.phaseStarted };
   s.needsLogging = !validLog(s);
   s.done = !s.needsLogging;
   c.afterSetId = p.setId;
@@ -139,7 +140,7 @@ export function stopSet(input: Workout, now = Date.now()) {
 export function logSelected(input: Workout, now = Date.now()) {
   const w = ensureController(input),
     c = w.controller!;
-  if (c.phase === 'set' || (c.lastActionAt !== undefined && now - c.lastActionAt < 600)) return w;
+  if (c.phase === 'set' || isDoubleTap(now, c.lastActionAt)) return w;
   const s = findSet(w, c.selected);
   if (!s || s.done || s.skipped || s.needsLogging || !validLog(s)) return w;
   if (c.phase === 'warmup') c.warmupEnded = now;
