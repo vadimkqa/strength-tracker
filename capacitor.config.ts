@@ -8,7 +8,13 @@ const config: CapacitorConfig = {
   backgroundColor: '#101114',
   ios: { contentInset: 'never' },
   plugins: {
-    SplashScreen: { launchAutoHide: false, backgroundColor: '#101114', showSpinner: false },
+    SplashScreen: {
+      // The app hides it when ready; this is the fallback if it cannot start.
+      launchAutoHide: true,
+      launchShowDuration: 3000,
+      backgroundColor: '#101114',
+      showSpinner: false,
+    },
     LocalNotifications: { smallIcon: 'ic_stat_rest', iconColor: '#A678FF' },
   },
 };

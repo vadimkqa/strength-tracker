@@ -1,6 +1,7 @@
 import { CloudUpload, History, Table2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Data } from './data';
+import { isNative } from './native';
 import { exportSpreadsheet } from './spreadsheet';
 import type { StorageProtection } from './data-protection';
 import {
@@ -320,7 +321,12 @@ export function BackupPanel({
           Download JSON instead
         </button>
       )}
-      {protection !== 'unknown' && (
+      {isNative && (
+        <p className="muted storage-protection">
+          Your workouts are stored inside this app. Deleting the app deletes them, so keep a backup.
+        </p>
+      )}
+      {!isNative && protection !== 'unknown' && (
         <p className="muted storage-protection">
           {protection === 'persistent'
             ? 'Storage protection is on: your browser will not clear this data automatically.'

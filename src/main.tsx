@@ -82,6 +82,7 @@ import { needsSetup, setUp } from './setup';
 import { ReadyMadePlans } from './PlanPicker';
 import { MuscleBalance } from './MuscleBalance';
 import { BodyWeightCard } from './BodyWeightCard';
+import { RestAlertAccess } from './RestAlertAccess';
 import { appReady, isNative, onBackButton, setRestAlert, shareFile } from './native';
 import { WeeklyProgress } from './WeeklyProgress';
 import { TrainingMonth } from './TrainingMonth';
@@ -1234,6 +1235,7 @@ function App() {
                     </option>
                   ))}
               </select>
+              <RestAlertAccess />
             </section>
             <p className="footnote">
               Weights in {weightUnit()}. Training days follow {trainingZone()} time.

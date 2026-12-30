@@ -75,6 +75,17 @@ export function setRestAlert(alert: { at: number; next?: string } | null) {
   });
 }
 
+/** Android can delay alerts by minutes unless the user allows exact timing for this app. */
+export async function restAlertsMayBeLate() {
+  if (Capacitor.getPlatform() !== 'android') return false;
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  return (await LocalNotifications.checkExactNotificationSetting()).exact_alarm !== 'granted';
+}
+export async function allowExactRestAlerts() {
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  return (await LocalNotifications.changeExactNotificationSetting()).exact_alarm === 'granted';
+}
+
 /** Hand a file to the system share sheet (Files, Drive, Mail…). */
 export async function shareFile(file: File): Promise<'shared' | 'cancelled'> {
   const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([
