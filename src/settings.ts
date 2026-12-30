@@ -38,16 +38,27 @@ export const deviceTimeZone = () => {
   return zone && validTimeZone(zone) ? zone : 'UTC';
 };
 
-type Training = { settings?: AppSettings; history: unknown[]; active: unknown };
-const trained = (d: Training) => d.history.length > 0 || !!d.active;
+interface Recorded {
+  settings?: AppSettings;
+  history: unknown[];
+  active: unknown;
+  bodyWeights?: { deleted?: true }[];
+  progressionPreferences?: { increments: Record<string, string> };
+}
+/** Whether any stored number already depends on the weight unit. */
+export const hasWeights = (d: Recorded) =>
+  d.history.length > 0 ||
+  !!d.active ||
+  !!d.bodyWeights?.some((b) => !b.deleted) ||
+  Object.keys(d.progressionPreferences?.increments || {}).length > 0;
 /** Restoring onto an empty app adopts the backup's settings; otherwise units must agree. */
-export function mergeSettings(resident: Training, incoming: Training): AppSettings | undefined {
-  if (!trained(resident)) return incoming.settings;
+export function mergeSettings(resident: Recorded, incoming: Recorded): AppSettings | undefined {
+  if (!hasWeights(resident)) return incoming.settings;
   const here = resident.settings?.unit ?? 'kg',
     there = incoming.settings?.unit ?? 'kg';
-  if (trained(incoming) && here !== there)
+  if (hasWeights(incoming) && here !== there)
     throw Error(
-      `This backup uses ${there}, but your workouts here use ${here}. Restore it on a fresh install instead.`,
+      `This backup uses ${there}, but your entries here use ${here}. Restore it on a fresh install instead.`,
     );
   return resident.settings;
 }

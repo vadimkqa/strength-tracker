@@ -69,11 +69,21 @@ test('own plan opens Settings, and body weight can be saved and deleted', async 
   await page.getByText('I have my own plan').click();
   await page.getByRole('button', { name: 'Open Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings.' })).toBeVisible();
+  const unit = page.getByRole('region', { name: 'Weight unit' });
+  await unit.getByRole('button', { name: 'Kilograms' }).click();
+  await expect(unit.getByRole('button', { name: 'Kilograms' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await unit.getByRole('button', { name: 'Pounds' }).click();
   await page.getByRole('button', { name: 'Progress' }).click();
   const card = page.getByRole('region', { name: 'Body weight' });
   await card.getByLabel('Today (lb)').fill('180,5');
   await card.getByRole('button', { name: 'Save weight' }).click();
   await expect(card.locator('.body-weight-latest')).toContainText('180.5 lb');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(unit.getByRole('button', { name: 'Kilograms' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Progress' }).click();
   await card.getByText('All entries').click();
   await card.getByRole('button', { name: /^Delete body weight/ }).click();
   await expect(card.locator('.body-weight-latest')).toHaveCount(0);

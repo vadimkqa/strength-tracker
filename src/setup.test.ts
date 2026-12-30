@@ -101,6 +101,15 @@ describe('existing data keeps its meaning', () => {
     expect(() => mergeBackup(kilos, pounds)).toThrow('uses lb');
     expect(kilos).toEqual(before);
   });
+  it('never mixes units when only body weight was logged', () => {
+    const pounds = {
+      ...setUp(fresh(), US, at),
+      bodyWeights: setBodyWeight(undefined, '2026-03-04', '180', 1),
+    };
+    const kilos = trained(fresh(), at, '100', '5', 'Tuesday · Bench focus');
+    expect(() => mergeBackup(pounds, kilos)).toThrow('uses kg');
+    expect(() => mergeBackup(kilos, pounds)).toThrow('uses lb');
+  });
   it('rejects damaged settings', () => {
     expect(() =>
       parseData({ ...emptyData(), settings: { version: 1, unit: 'st', timeZone: 'UTC' } }),

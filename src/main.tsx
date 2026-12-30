@@ -82,6 +82,7 @@ import { needsSetup, setUp } from './setup';
 import { ReadyMadePlans } from './PlanPicker';
 import { MuscleBalance } from './MuscleBalance';
 import { BodyWeightCard } from './BodyWeightCard';
+import { UnitSettings } from './UnitSettings';
 import { RestAlertAccess } from './RestAlertAccess';
 import { appReady, isNative, onBackButton, setRestAlert, shareFile } from './native';
 import { WeeklyProgress } from './WeeklyProgress';
@@ -1217,6 +1218,7 @@ function App() {
             <ReadyMadePlans onApply={applyPlan} />
             <PlanImporter onApply={applyPlan} />
             <ProgramEditor data={data} change={change} />
+            <UnitSettings data={data} change={change} />
             <CalendarSettings data={data} change={change} />
             <ProgressionSettings data={data} change={change} />
             <section className="card">

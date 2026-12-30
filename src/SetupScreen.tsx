@@ -32,7 +32,7 @@ export function SetupScreen({ start, restore }: Props) {
           </button>
         ))}
       </div>
-      <p className="muted">This is fixed once you start logging.</p>
+      <p className="muted">You can change this until you log your first weight.</p>
       <PlanPicker selected={plan} select={setPlan} />
       <button className="primary full setup-start" onClick={() => start({ unit, timeZone, plan })}>
         Start with {plan.name}

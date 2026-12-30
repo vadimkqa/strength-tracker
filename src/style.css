@@ -4957,6 +4957,7 @@ details[open] > summary::before {
 
 .plan-picker .segmented button,
 .setup .segmented button,
+.unit-settings .segmented button,
 .muscle-balance .segmented button {
   flex: 1;
   padding-inline: 8px;
