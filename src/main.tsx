@@ -76,12 +76,14 @@ import { saveImportedPlan } from './plan-storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTransition } from './motion';
 import { useBatches } from './batches';
-import { applySettings, trainingZone, weightUnit } from './settings';
+import { applySettings, trainingZone, weightUnit, type Unit } from './settings';
 import { SetupScreen } from './SetupScreen';
 import { needsSetup, setUp } from './setup';
 import { ReadyMadePlans } from './PlanPicker';
 import { MuscleBalance } from './MuscleBalance';
 import { BodyWeightCard } from './BodyWeightCard';
+import { HistoryImport } from './HistoryImport';
+import { saveHistoryImport, type ImportedHistory } from './history-import';
 import { UnitSettings } from './UnitSettings';
 import { RestAlertAccess } from './RestAlertAccess';
 import { appReady, isNative, onBackButton, setRestAlert, shareFile } from './native';
@@ -426,6 +428,23 @@ function App() {
       setData(next);
       acceptSaved(next, false);
       setError('');
+    } finally {
+      importing.current = false;
+      setRestoring(false);
+    }
+  }
+  async function importHistory(source: ImportedHistory, unit: Unit) {
+    if (!current.current || importing.current) throw Error('Wait for the current save to finish.');
+    importing.current = true;
+    setRestoring(true);
+    try {
+      await queue.current;
+      const result = await saveHistoryImport(current.current, source, unit);
+      current.current = result.data;
+      setData(result.data);
+      acceptSaved(result.data, false);
+      setError('');
+      return result.added;
     } finally {
       importing.current = false;
       setRestoring(false);
@@ -1215,6 +1234,7 @@ function App() {
                 setLastBackup(at);
               }}
             />
+            <HistoryImport data={data} busy={!!pending || restoring} onImport={importHistory} />
             <ReadyMadePlans onApply={applyPlan} />
             <PlanImporter onApply={applyPlan} />
             <ProgramEditor data={data} change={change} />

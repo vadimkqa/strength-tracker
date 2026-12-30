@@ -18,6 +18,8 @@ export default defineConfig({
           '**/rest-rotation.spec.ts',
           '**/decimal-weights.spec.ts',
           '**/iphone-accessory.spec.ts',
+          '**/setup.spec.ts',
+          '**/history-import.spec.ts',
         ]
       : undefined,
   use: { ...base.use, browserName, launchOptions: {} },

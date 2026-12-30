@@ -1,5 +1,5 @@
 import { trainingZone } from './settings';
-import type { Workout } from './data';
+import { importedWorkout, type Workout } from './data';
 import { addDays, localDate, monday } from './calendar';
 import { completedWorkout, loadKind } from './records';
 
@@ -24,7 +24,8 @@ export function weeklyTraining(history: Workout[], now = Date.now(), count = 8):
     volumes: [] as number[],
   }));
   for (const w of history) {
-    if (!completedWorkout(w) || w.isTest || w.streakExcluded || w.finished! > now) continue;
+    if (!completedWorkout(w) || w.isTest || w.finished! > now) continue;
+    if (w.streakExcluded && !importedWorkout(w)) continue;
     const bucket = weeks.find((b) => b.week === monday(localDate(w.finished!, trainingZone())));
     if (!bucket) continue;
     let sets = 0;

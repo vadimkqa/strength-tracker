@@ -4958,6 +4958,7 @@ details[open] > summary::before {
 .plan-picker .segmented button,
 .setup .segmented button,
 .unit-settings .segmented button,
+.history-import .segmented button,
 .muscle-balance .segmented button {
   flex: 1;
   padding-inline: 8px;
@@ -4979,4 +4980,13 @@ details[open] > summary::before {
   align-items: center;
   min-height: 44px;
   color: var(--muted);
+}
+/* History from another app */
+.history-import-review {
+  margin-top: 16px;
+}
+.history-import-review ul {
+  margin: 14px 0;
+  padding-left: 18px;
+  line-height: 1.6;
 }

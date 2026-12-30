@@ -48,6 +48,7 @@ GET STRONGER
 YOUR DATA IS YOURS
 • No account, no ads, no tracking
 • Works without internet
+• Bring your workout history from Strong or Hevy
 • Back up to a file or export to a spreadsheet anytime
 
 This app gives general training information, not medical advice.

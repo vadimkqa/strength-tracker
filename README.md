@@ -42,6 +42,7 @@ The same source builds native apps with Capacitor. See [docs/APP_STORES.md](docs
 
 - A new install asks for the weight unit and a plan, and uses the phone's time zone (`settings` in the stored data). Data without `settings` keeps kilograms and Europe/Vienna days. Weights are never converted, and a backup in the other unit is refused once workouts exist.
 - Body weight entries are part of the stored data and every backup. The spreadsheet export is for reading only and cannot be restored.
+- History from another app (CSV from Strong or Hevy) is only ever added: a safety copy is saved first, the same file adds nothing twice, and imported sessions never count toward streaks.
 
 - Existing data under `strength-tracker-v1` is read only. The original localStorage record is never removed or overwritten by v2.
 - First use validates and copies the entire legacy state into `strength-tracker-v2` IndexedDB, including history, active workout, timestamps, rest timer, custom templates, and preferences. A verbatim legacy snapshot is saved in the `backups` object store in the same transaction.

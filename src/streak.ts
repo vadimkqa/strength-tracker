@@ -11,7 +11,7 @@ export { STREAK_TIME_ZONE } from './streak-freeze';
 import { localDate, calendarWeek, addDays, validTimeZone } from './calendar';
 export { localDate, calendarWeek, addDays, validTimeZone } from './calendar';
 import { scheduleMetadata } from './program-schedule';
-import type { Data, Workout } from './data';
+import { importedWorkout, type Data, type Workout } from './data';
 import { currentProgram, migratePrograms, programView, type SavedProgram } from './programs';
 import { weekdayNumber, WEEKDAYS } from './calendar';
 export const STREAK_LEVELS = [
@@ -158,6 +158,8 @@ export interface StreakState {
 const distance = (a: string, b: string) =>
   (Date.parse(b + 'T12:00Z') - Date.parse(a + 'T12:00Z')) / 604800000;
 export function workoutStreakReason(w: Workout, now = Date.now()): string | null {
+  if (w.streakExcluded === true && importedWorkout(w))
+    return 'Not counted, imported from another app';
   if (
     w.streakExcluded === true ||
     w.isTest === true ||

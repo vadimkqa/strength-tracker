@@ -24,6 +24,9 @@ import { templateKey } from './workouts';
 import { validDate } from './calendar';
 import { defaultPlan, type Plan } from './templates';
 export const LEGACY_KEY = 'strength-tracker-v1';
+/** Marks sessions brought in from another app, which never belong to a plan or a streak. */
+export const IMPORTED = 'imported:';
+export const importedWorkout = (w: Workout) => w.name.startsWith(IMPORTED);
 export interface SetEntry {
   variantId?: string;
   /** Preserve user edits when refreshing untouched previous-performance suggestions. */
