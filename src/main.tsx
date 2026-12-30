@@ -21,7 +21,7 @@ import {
 } from './data-protection';
 import { equipmentName, exerciseIdentity } from './equipment';
 import { preparePerformance } from './performance';
-import { ProgressionProvider, ProgressionSettings } from './Progression';
+import { ProgressionProvider, ProgressionSettings } from './ProgressionViews';
 import { RecordsDashboard } from './RecordsDashboard';
 import { WorkoutCompletion } from './WorkoutCompletion';
 import { saveWorkoutCompletion, savedWorkoutName } from './workout-completion';

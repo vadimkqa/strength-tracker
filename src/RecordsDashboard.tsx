@@ -2,7 +2,7 @@ import { weightUnit } from './settings';
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { equipmentKey, initialVariant } from './equipment';
 import { VariantPicker } from './EquipmentControls';
-import { ProgressionTimeline } from './Progression';
+import { ProgressionTimeline } from './ProgressionViews';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Data } from './data';
 import { moveFavorite, toggleFavorite } from './record-preferences';

@@ -5,7 +5,7 @@ import { EquipmentControls } from './EquipmentControls';
 import { ExerciseDialog } from './ExerciseDialog';
 import { exerciseInsights, newRecords } from './exercise-insights';
 import { equipmentName, performanceKey, recordIdentity, initialVariant } from './equipment';
-import { ExerciseProgression, WorkoutContext } from './Progression';
+import { ExerciseProgression, WorkoutContext } from './ProgressionViews';
 import { normalizedWeight, weightDraft, weightValue } from './weight';
 import { advanceSetInput, SetEditor, SetInputNavigation } from './SetInputNavigation';
 import { removeLiveSet } from './live-sets';

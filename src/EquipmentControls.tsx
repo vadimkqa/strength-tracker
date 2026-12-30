@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useContext, useState } from 'react';
-import { WorkoutContext } from './Progression';
+import { WorkoutContext } from './ProgressionViews';
 import type { Exercise } from './data';
 import {
   ORIGINAL,
