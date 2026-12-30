@@ -19,6 +19,17 @@ export default defineConfig({
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
+    // Most tests cover the original built-in program, so they start past the setup screen.
+    // tests/setup.spec.ts opens the app the way a new user does.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://127.0.0.1:4173',
+          localStorage: [{ name: 'strength-tracker-skip-setup', value: '1' }],
+        },
+      ],
+    },
   },
   reporter: 'list',
 });

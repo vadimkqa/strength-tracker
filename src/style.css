@@ -4718,3 +4718,264 @@ details[open] > summary::before {
   justify-content: center;
   gap: 8px;
 }
+/* First setup and ready-made plans */
+.setup h1 {
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 12px 0 10px;
+}
+.setup h3,
+.plan-picker h3 {
+  font-size: 15px;
+  margin: 26px 0 10px;
+}
+.setup > .muted {
+  font-size: 14px;
+}
+.day-choices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.day-choices button {
+  padding: 0;
+  font-size: 19px;
+  min-height: 54px;
+  font-variant-numeric: tabular-nums;
+}
+.day-choices button[aria-pressed='true'],
+.muscle-filter button[aria-pressed='true'] {
+  background: rgb(166 120 255 / 26%);
+  border-color: var(--purple);
+}
+.plan-choice {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin-bottom: 10px;
+  background: var(--card);
+}
+.plan-choice[data-selected] {
+  border-color: var(--purple);
+  background:
+    linear-gradient(160deg, rgb(166 120 255 / 20%), rgb(72 140 255 / 6%) 80%), var(--card);
+}
+.plan-choice > button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 15px 16px;
+}
+.plan-choice > button strong,
+.plan-choice > button span {
+  display: block;
+}
+.plan-choice > button strong {
+  font-size: 16px;
+}
+.plan-choice > button span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.plan-choice ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 14px;
+}
+.plan-choice li {
+  border-top: 1px solid var(--border);
+  padding: 9px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.plan-choice li span {
+  display: block;
+  color: var(--muted);
+}
+.setup-start {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 2;
+  min-height: 56px;
+  margin: 18px 0;
+}
+.setup details {
+  border-top: 1px solid var(--border);
+}
+.setup details summary {
+  padding: 16px 0;
+  cursor: pointer;
+}
+/* Exercise library */
+.muscle-filter {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 14px -4px 8px;
+  padding: 0 4px;
+}
+.muscle-filter button {
+  flex: none;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.library-results {
+  display: grid;
+  max-height: 34vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-bottom: 14px;
+}
+.library-results button {
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 10px 4px;
+}
+.library-results b,
+.library-results span {
+  display: block;
+}
+.library-results span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 2px;
+}
+.exercise-guide p,
+.exercise-guide li {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.exercise-guide ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.exercise-guide li {
+  margin: 6px 0;
+}
+/* Sets per muscle */
+.muscle-balance ul {
+  list-style: none;
+  margin: 16px 0 12px;
+  padding: 0;
+}
+.muscle-balance li {
+  display: grid;
+  grid-template-columns: 88px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  min-height: 27px;
+  font-size: 13px;
+}
+.muscle-balance li strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.muscle-track {
+  position: relative;
+  height: 27px;
+  display: flex;
+  align-items: center;
+}
+.muscle-track::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--guide);
+  border-left: 1px solid rgb(247 245 255 / 34%);
+}
+.muscle-track i {
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--purple);
+}
+/* Body weight */
+.body-weight-latest strong {
+  display: block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.body-weight figure {
+  margin: 14px 0;
+}
+.body-weight svg:not(.lucide) {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+.body-weight polyline {
+  fill: none;
+  stroke: var(--purple);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.body-weight circle {
+  fill: var(--purple);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.body-weight figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.body-weight form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px;
+}
+.body-weight form input {
+  width: 100%;
+  margin: 6px 0 0;
+}
+.body-weight-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.body-weight-list li {
+  display: grid;
+  grid-template-columns: 1fr auto 44px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.body-weight-list button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.plan-picker .segmented button,
+.setup .segmented button,
+.muscle-balance .segmented button {
+  flex: 1;
+  padding-inline: 8px;
+  min-width: 0;
+}
+.exercise-card-footer:has(.exercise-guide) > details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.exercise-card-footer:has(.exercise-guide) > details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+}
+.footnote a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}

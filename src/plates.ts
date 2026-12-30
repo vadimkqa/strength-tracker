@@ -1,7 +1,9 @@
-export const BAR_KG = 20;
-const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+import { weightUnit } from './settings';
 
-/** Only lifts normally loaded on a straight 20 kg bar; anything else gets no plate guide. */
+const PLATES = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
+export const barWeight = () => (weightUnit() === 'lb' ? 45 : 20);
+
+/** Only lifts normally loaded on a straight Olympic bar; anything else gets no plate guide. */
 export function usesBarbell(name: string) {
   return (
     /\b(barbell|bench press|squat|deadlift|overhead press|romanian|rdl)\b/i.test(name) &&
@@ -13,10 +15,10 @@ export function usesBarbell(name: string) {
 /** Plates for each side, or null when the weight cannot be loaded exactly. */
 export function platesPerSide(weight: number): number[] | null {
   // Integer grams avoid floating-point remainders.
-  let side = Math.round((weight - BAR_KG) * 500);
+  let side = Math.round((weight - barWeight()) * 500);
   if (!Number.isFinite(side) || side < 0 || side > 500_000) return null;
   const used: number[] = [];
-  for (const plate of PLATES)
+  for (const plate of PLATES[weightUnit()])
     while (side >= plate * 1000) {
       used.push(plate);
       side -= plate * 1000;

@@ -1,8 +1,9 @@
+import { trainingZone } from './settings';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { Data } from './data';
 import { localDate } from './calendar';
-import { STREAK_TIME_ZONE } from './streak';
+
 import { savedWorkoutName } from './workout-completion';
 import { monthGrid, shiftMonth, trainedDays } from './training-calendar';
 
@@ -10,7 +11,7 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date + 'T12:00Z').toLocaleDateString(undefined, { timeZone: 'UTC', ...options });
 
 export function TrainingMonth({ data, now }: { data: Data; now: number }) {
-  const today = localDate(now, STREAK_TIME_ZONE),
+  const today = localDate(now, trainingZone()),
     current = today.slice(0, 7);
   const days = useMemo(() => trainedDays(data.history, Date.now()), [data.history, today]);
   const [month, setMonth] = useState(current),

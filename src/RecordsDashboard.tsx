@@ -1,3 +1,4 @@
+import { weightUnit } from './settings';
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { equipmentKey, initialVariant } from './equipment';
 import { VariantPicker } from './EquipmentControls';
@@ -23,7 +24,7 @@ const number = (n: number) =>
 const date = (n: number) =>
   new Date(n).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 function load(p: Performance) {
-  return `${number(p.weight)} kg${p.kind === 'assisted' ? ' assistance' : p.kind === 'bodyweight' ? ' added' : p.weight === 0 ? ' logged load' : ''} × ${p.reps} reps`;
+  return `${number(p.weight)} ${weightUnit()}${p.kind === 'assisted' ? ' assistance' : p.kind === 'bodyweight' ? ' added' : p.weight === 0 ? ' logged load' : ''} × ${p.reps} reps`;
 }
 function geometry(points: ChartPoint[], width: number, height: number, pad: number) {
   const first = points[0]?.at || 0,
@@ -134,7 +135,8 @@ function ProgressChart({
       {point ? (
         <>
           <output className="pr-chart-value" aria-live="polite">
-            {date(point.at)} · {number(point.value)} {metric === 'volume' ? 'kg·reps' : 'kg'}
+            {date(point.at)} · {number(point.value)}{' '}
+            {metric === 'volume' ? `${weightUnit()}·reps` : weightUnit()}
             {metric === 'estimate' ? ' estimated' : ''}
           </output>
           <div className="pr-chart-bounds">
@@ -142,7 +144,7 @@ function ProgressChart({
               Range {number(Math.min(...points.map((p) => p.value)))}–
               {number(Math.max(...points.map((p) => p.value)))}
             </span>
-            <span>{metric === 'volume' ? 'kg·reps' : 'kg'}</span>
+            <span>{metric === 'volume' ? `${weightUnit()}·reps` : weightUnit()}</span>
           </div>
           <svg
             className="pr-chart-plot"
@@ -277,7 +279,7 @@ function Detail({
           <dt>Best estimated 1RM</dt>
           <dd>
             {record.estimated
-              ? `${number(record.estimated.estimate!)} kg · estimated`
+              ? `${number(record.estimated.estimate!)} ${weightUnit()} · estimated`
               : 'Not estimated'}
           </dd>
         </div>
@@ -285,7 +287,7 @@ function Detail({
           <dt>Best completed-set volume</dt>
           <dd>
             {record.volume
-              ? `${number(record.volume.volume!)} kg·reps · ${load(record.volume)}`
+              ? `${number(record.volume.volume!)} ${weightUnit()}·reps · ${load(record.volume)}`
               : 'Not calculated for assistance'}
           </dd>
         </div>
@@ -309,7 +311,7 @@ function Detail({
           ? 'Assistance is not resistance. Higher assistance is not a weight or strength PR; volume and estimated strength are not calculated.'
           : first.kind === 'bodyweight'
             ? 'Weights represent logged added load only. Body mass is unknown and is never added to volume or estimated strength.'
-            : 'Volume is logged kg × reps. Zero kg remains zero; no body mass or resistance is inferred.'}{' '}
+            : `Volume is logged ${weightUnit()} × reps. Zero ${weightUnit()} remains zero; no body mass or resistance is inferred.`}{' '}
         Rep PRs mean more reps at the same logged load. Weight PRs and estimated strength PRs are
         tracked separately.
       </p>
@@ -339,7 +341,8 @@ function Detail({
             <li key={p.reps}>
               <strong>{p.reps} reps</strong>
               <span>
-                {number(p.weight)} kg{assisted ? ' assistance' : ''}
+                {number(p.weight)} {weightUnit()}
+                {assisted ? ' assistance' : ''}
               </span>
               <small>{date(p.at)}</small>
             </li>

@@ -17,7 +17,7 @@ test('layered mobile cards show rotation metadata, side taps select the front wo
   await expect(front).toHaveAttribute('aria-label', 'Bench Day');
   await expect(front.locator('.stack-card-top')).toContainText('Tuesday');
   await expect(front.locator('.stack-card-top')).toContainText('Week 1');
-  await expect(front.locator('.stack-intensity')).toHaveText('HEAVY');
+  await expect(front.locator('.stack-intensity')).toHaveText('HARD');
   await expect(page.locator('.stack-previous')).toHaveCount(1);
   await expect(page.locator('.stack-next')).toHaveCount(1);
   await page.evaluate(() =>
@@ -36,7 +36,7 @@ test('layered mobile cards show rotation metadata, side taps select the front wo
   await expect(front.locator('.stack-intensity')).toHaveText('EASY');
   await expect(front.locator('.stack-card-top')).toContainText('Thursday');
   await page.getByRole('button', { name: 'Week 2', exact: true }).click();
-  await expect(front.locator('.stack-intensity')).toHaveText('HEAVY');
+  await expect(front.locator('.stack-intensity')).toHaveText('HARD');
   await page.getByRole('button', { name: 'START WORKOUT' }).click();
   await expect(
     page.getByRole('heading', { name: 'Week 2 · Thursday · DB Press Day · Hard', exact: true }),

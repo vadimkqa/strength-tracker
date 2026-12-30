@@ -1,3 +1,4 @@
+import { trainingZone } from './settings';
 import { ChevronLeft, ChevronRight, Snowflake } from 'lucide-react';
 import { useState } from 'react';
 import { addDays, monday, validDate, WEEKDAYS } from './calendar';
@@ -7,7 +8,6 @@ import {
   earliestRestDate,
   freezeStatus,
   updateFreezes,
-  STREAK_TIME_ZONE,
   type FreezeChange,
   type RestRange,
 } from './streak-freeze';
@@ -200,7 +200,11 @@ export function StreakFreezePanel({
               <ChevronRight />
             </button>
           </div>
-          <div className="freeze-calendar" role="group" aria-label="Choose dates in Europe/Vienna">
+          <div
+            className="freeze-calendar"
+            role="group"
+            aria-label={`Choose dates in ${trainingZone()}`}
+          >
             {WEEKDAYS.map((day) => (
               <small key={day} aria-label={day}>
                 {day.slice(0, 2)}
@@ -241,7 +245,7 @@ export function StreakFreezePanel({
             {endpoint === 'start'
               ? 'Choose a start date.'
               : 'Choose an end date on or after the start.'}{' '}
-            Both dates are included in Europe/Vienna.
+            Both dates are included in {trainingZone()}.
           </p>
           {coverage && (
             <div className="freeze-coverage" role="status">

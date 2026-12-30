@@ -76,7 +76,13 @@ import { saveImportedPlan } from './plan-storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTransition } from './motion';
 import { useBatches } from './batches';
-import { appReady, isNative, onBackButton, setRestAlert } from './native';
+import { applySettings, trainingZone, weightUnit } from './settings';
+import { SetupScreen } from './SetupScreen';
+import { needsSetup, setUp } from './setup';
+import { ReadyMadePlans } from './PlanPicker';
+import { MuscleBalance } from './MuscleBalance';
+import { BodyWeightCard } from './BodyWeightCard';
+import { appReady, isNative, onBackButton, setRestAlert, shareFile } from './native';
 import { WeeklyProgress } from './WeeklyProgress';
 import { TrainingMonth } from './TrainingMonth';
 import { searchHistory } from './history-search';
@@ -243,6 +249,7 @@ function App() {
     return true;
   };
   useEffect(() => onBackButton(() => goBack.current()), []);
+  if (data) applySettings(data);
   // Years of sessions would stall the switch to Progress, so they mount as they are reached.
   const matches = data && tab === 'Progress' ? searchHistory(data, query) : [];
   const history = useBatches(matches.length, tab === 'Progress' && !summaryId);
@@ -394,9 +401,12 @@ function App() {
   }
   function exportData() {
     if (!current.current) return;
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(current.current, null, 2)], { type: 'application/json' }),
-    );
+    const text = JSON.stringify(current.current, null, 2);
+    if (isNative) {
+      void shareFile(new File([text], BACKUP_FILENAME)).catch((e) => setError(String(e)));
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = BACKUP_FILENAME;
@@ -468,6 +478,24 @@ function App() {
         <h1>Strength Trainer</h1>
         <p>Opening your training journal…</p>
       </main>
+    );
+  if (needsSetup(data))
+    return (
+      <Page view="setup" order={0} inert={restoring}>
+        <SetupScreen
+          restore={importData}
+          start={(choice) => {
+            change((d) => setUp(d, choice), false);
+            if (!choice.plan) setTab('Settings');
+            document.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+        />
+        {error && (
+          <p role="alert" className="notice">
+            {error}
+          </p>
+        )}
+      </Page>
     );
   const active = data.active;
 
@@ -833,6 +861,8 @@ function App() {
                       <ExerciseDialog
                         title="Add exercise"
                         action="Add"
+                        library
+                        taken={active.exercises.map((e) => e.name)}
                         names={knownExercises(data).filter(
                           (n) => !active.exercises.some((e) => e.name === n),
                         )}
@@ -959,7 +989,9 @@ function App() {
                 <span>SETS COMPLETED</span>
               </section>
             </div>
+            {data.history.length > 0 && <MuscleBalance history={data.history} now={now} />}
             {data.history.length > 0 && <TrainingMonth data={data} now={now} />}
+            <BodyWeightCard data={data} change={change} now={now} />
             <div className="section-title">
               <h2>Workout history</h2>
               <span>ALL TIME</span>
@@ -993,7 +1025,7 @@ function App() {
                 <section className="card" key={w.id + ':' + i}>
                   <p className="eyebrow">
                     {new Date(w.finished ?? w.started).toLocaleDateString(undefined, {
-                      timeZone: 'Europe/Vienna',
+                      timeZone: trainingZone(),
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',
@@ -1033,7 +1065,10 @@ function App() {
                           {e.sets
                             .filter((s) => loggedSet(e, s))
                             .map((s) =>
-                              [equipmentName(data, e, s), `${s.weight || 0} kg × ${s.reps}`]
+                              [
+                                equipmentName(data, e, s),
+                                `${s.weight || 0} ${weightUnit()} × ${s.reps}`,
+                              ]
                                 .filter(Boolean)
                                 .join(' · '),
                             )
@@ -1047,7 +1082,7 @@ function App() {
                     <p className="streak-eligibility muted">
                       {workoutStreakReason(w, now)
                         ? `Streak: ${workoutStreakReason(w, now)}`
-                        : 'Saved completed session · counts once per Europe/Vienna date, regardless of exercises or template.'}
+                        : `Saved completed session · counts once per ${trainingZone()} date, regardless of exercises or template.`}
                     </p>
                     {!query.trim() && (
                       <>
@@ -1178,6 +1213,7 @@ function App() {
                 setLastBackup(at);
               }}
             />
+            <ReadyMadePlans onApply={applyPlan} />
             <PlanImporter onApply={applyPlan} />
             <ProgramEditor data={data} change={change} />
             <CalendarSettings data={data} change={change} />
@@ -1199,6 +1235,18 @@ function App() {
                   ))}
               </select>
             </section>
+            <p className="footnote">
+              Weights in {weightUnit()}. Training days follow {trainingZone()} time.
+            </p>
+            <p className="footnote">
+              <a
+                href="https://vadimkqa.github.io/strength-tracker/privacy.html"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Privacy and support
+              </a>
+            </p>
             <p className="footnote">STRENGTH TRAINER 2.0 · LOCAL FIRST</p>
           </>
         )}

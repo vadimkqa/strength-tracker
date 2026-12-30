@@ -1,19 +1,29 @@
+import { trainingZone } from './settings';
 import { validateEquipment } from './equipment';
 import { localDate, validDate } from './calendar';
 import { parseData, openStore, type Data, type Workout } from './data';
-import { STREAK_TIME_ZONE, syncStreaks } from './streak';
+import { syncStreaks } from './streak';
 import { previousPerformance } from './performance';
 import { normalizedWeight } from './weight';
 import { validLog } from './controller';
 
-const clock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: STREAK_TIME_ZONE,
-  hourCycle: 'h23',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-});
-export const wall = (ms: number) => localDate(ms, STREAK_TIME_ZONE) + 'T' + clock.format(ms);
+const clocks = new Map<string, Intl.DateTimeFormat>();
+function clock(ms: number) {
+  const timeZone = trainingZone();
+  if (!clocks.has(timeZone))
+    clocks.set(
+      timeZone,
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        hourCycle: 'h23',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }),
+    );
+  return clocks.get(timeZone)!.format(ms);
+}
+export const wall = (ms: number) => localDate(ms, trainingZone()) + 'T' + clock(ms);
 export function instant(value: string, prior: number) {
   const [date, time] = value.split('T');
   if (!validDate(date) || !/^\d\d:\d\d(:\d\d)?$/.test(time || ''))
@@ -21,13 +31,13 @@ export function instant(value: string, prior: number) {
   const label = time.length === 5 ? value + ':00' : value;
   if (wall(prior) === label) return prior;
   const utc = Date.parse(label + 'Z');
-  // Vienna uses UTC+1 or UTC+2. Round-trip to reject missing spring times.
-  const candidates = [1, 2]
-    .map((h) => utc - h * 3600000)
-    .filter((t) => Number.isFinite(t) && wall(t) === label);
+  // Try every real UTC offset. Round-trip to reject missing or repeated daylight-saving times.
+  const candidates = Array.from({ length: 105 }, (_, i) => utc - (i - 48) * 900_000).filter(
+    (t) => Number.isFinite(t) && wall(t) === label,
+  );
   if (candidates.length !== 1)
     throw Error(
-      'This Vienna time is missing or ambiguous. Choose another time or enter the elapsed duration.',
+      'This time is missing or ambiguous where you train. Choose another time or enter the elapsed duration.',
     );
   return candidates[0];
 }
@@ -45,7 +55,7 @@ export function correct(data: Data, source: Workout, draft: Workout, now = Date.
     !Number.isFinite(w.finished) ||
     w.finished! <= w.started ||
     w.finished! > now ||
-    !validDate(localDate(w.started, STREAK_TIME_ZONE))
+    !validDate(localDate(w.started, trainingZone()))
   )
     throw Error('End must be after start and no later than now.');
   w.savedAt = source.savedAt ?? source.finished;

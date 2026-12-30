@@ -1,4 +1,5 @@
-import type { TrainingProgram } from './importing/model';
+import { workoutMuscles } from './starter-plans';
+import type { ProgramWorkout, TrainingProgram } from './importing/model';
 import { weekdayNumber, WEEKDAYS } from './calendar';
 // Stable IDs keep existing templates and history compatible with v1.
 export const workouts = [
@@ -65,6 +66,17 @@ export function rotationKey(workout: WorkoutId, week: number, day: string, inten
 function weekdayIndex(day: string) {
   return weekdayNumber(day) ?? 7;
 }
+/** The bundled photo closest to the first exercise. */
+function starterPhoto(w: ProgramWorkout) {
+  const [first] = workoutMuscles([w.exercises[0]?.name || '']);
+  return ['Quads', 'Hamstrings', 'Glutes', 'Calves'].includes(first)
+    ? 'legs'
+    : ['Back', 'Biceps'].includes(first)
+      ? 'pullups'
+      : first === 'Shoulders'
+        ? 'hammer'
+        : 'bench';
+}
 export interface WorkoutCard {
   key: string;
   name: string;
@@ -105,12 +117,21 @@ export function carouselWorkouts(
           (a.day && b.day ? weekdayIndex(a.day) - weekdayIndex(b.day) : 0) || a.order - b.order,
       )
       .map((w, i) => {
-        const photo = workouts.find((c) => c.key === w.slotId) || workouts[i % workouts.length];
+        const photo =
+          workouts.find((c) => c.key === w.slotId) ||
+          (program.source.format === 'starter' &&
+            workouts.find((c) => c.photo === starterPhoto(w))) ||
+          workouts[i % workouts.length];
         return {
           key: w.slotId,
           name: w.name,
           day: w.day || 'Unscheduled',
-          muscles: workouts.find((c) => c.key === w.slotId)?.muscles || 'YOUR TRAINING PROGRAM',
+          muscles:
+            workouts.find((c) => c.key === w.slotId)?.muscles ||
+            workoutMuscles(w.exercises.map((e) => e.name))
+              .join(' · ')
+              .toUpperCase() ||
+            'YOUR TRAINING PROGRAM',
           photo: photo.photo,
           caption: photo.caption,
           templateKey: w.id,

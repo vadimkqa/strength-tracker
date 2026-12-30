@@ -1,3 +1,5 @@
+import { weightSteps } from './weight';
+import { weightUnit } from './settings';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { createContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -133,10 +135,10 @@ export function SetInputNavigation({ input, exerciseId, setId, dismiss, change }
       <div className="set-editing-buttons">
         {weight ? (
           <div className="weight-adjustments" role="group" aria-label="Adjust focused weight">
-            {([-500, -250, 250, 500] as const).map((delta) =>
+            {weightSteps().map((delta) =>
               control(
                 String(delta),
-                `${delta < 0 ? 'Decrease' : 'Increase'} weight by ${Math.abs(delta) / 1000} kg`,
+                `${delta < 0 ? 'Decrease' : 'Increase'} weight by ${Math.abs(delta) / 1000} ${weightUnit()}`,
                 `${delta < 0 ? '−' : '+'}${Math.abs(delta) / 1000}`,
               ),
             )}

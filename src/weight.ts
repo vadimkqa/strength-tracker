@@ -1,3 +1,4 @@
+import { weightUnit } from './settings';
 /** Weight entry uses kilograms with up to three decimal places. Keep drafts separate from numbers. */
 export const weightDraft = (value: string) => value.replace(/,/g, '.');
 export function weightValue(value: string | number): number | null {
@@ -22,8 +23,11 @@ function milliWeight(value: string | number): bigint | null {
 function fromMilli(value: bigint): string {
   return `${value / 1000n}.${String(value % 1000n).padStart(3, '0')}`.replace(/\.?0+$/, '');
 }
+/** Quick adjustments beside the weight field, in thousandths of the unit. */
+export const weightSteps = () =>
+  weightUnit() === 'lb' ? [-5000, -2500, 2500, 5000] : [-500, -250, 250, 500];
 /** Integer grams avoid floating-point drift, including when starting from 0.125 kg. */
-export function adjustWeight(value: string, deltaGrams: -500 | -250 | 250 | 500): string | null {
+export function adjustWeight(value: string, deltaGrams: number): string | null {
   const grams = milliWeight(value.trim() === '' ? '0' : value);
   if (grams === null) return null;
   return fromMilli(grams + BigInt(deltaGrams) < 0n ? 0n : grams + BigInt(deltaGrams));

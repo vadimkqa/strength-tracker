@@ -1,6 +1,7 @@
+import { trainingZone } from './settings';
 import { addDays, localDate, monday, validDate } from './calendar';
 
-export const STREAK_TIME_ZONE = 'Europe/Vienna';
+export { STREAK_TIME_ZONE } from './settings';
 export interface RestRange {
   start: string;
   end: string;
@@ -15,7 +16,7 @@ export interface StreakFreeze extends RestRange {
 export type FreezeChange =
   { type: 'save'; range: RestRange; id?: string } | { type: 'cancel' | 'end'; id: string };
 
-/** The current Vienna week and the two preceding calendar weeks are selectable. */
+/** The current week and the two preceding calendar weeks are selectable. */
 export const earliestRestDate = (today: string) => addDays(monday(today), -14);
 
 export function* restWeeks(range: RestRange, through = monday(range.end)) {
@@ -66,7 +67,7 @@ function checkOverlap(periods: readonly StreakFreeze[]) {
 }
 
 export function updateFreezes(periods: readonly StreakFreeze[], action: FreezeChange, now: number) {
-  const today = localDate(now, STREAK_TIME_ZONE);
+  const today = localDate(now, trainingZone());
   const old = periods.find((p) => p.id === action.id && !p.cancelled);
   const updatedAt = Math.max(now, (old?.updatedAt ?? -1) + 1);
   let next: StreakFreeze;
@@ -83,7 +84,7 @@ export function updateFreezes(periods: readonly StreakFreeze[], action: FreezeCh
       end < earliest ||
       (start < earliest && start !== old?.start)
     )
-      throw Error('Choose dates in the current or previous two Europe/Vienna weeks, or later.');
+      throw Error(`Choose dates in the current or previous two ${trainingZone()} weeks, or later.`);
     next = { id: old?.id ?? crypto.randomUUID(), start, end, updatedAt };
   } else {
     if (!old) throw Error('This rest period is no longer available.');

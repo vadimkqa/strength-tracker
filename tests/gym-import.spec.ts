@@ -122,7 +122,7 @@ test('confirmed rotation keeps history and an active session; all eight sessions
     await expect(page.locator('.stack-front .stack-card-top')).toContainText(day);
     await expect(page.locator('.stack-front .stack-card-top')).toContainText(`Week ${week}`);
     await expect(page.locator('.stack-front .stack-intensity')).toHaveText(
-      intensity === 'hard' ? 'HEAVY' : 'EASY',
+      intensity === 'hard' ? 'HARD' : 'EASY',
     );
     await page.getByRole('button', { name: 'START WORKOUT' }).click();
     const current = (await saved(page)).active;

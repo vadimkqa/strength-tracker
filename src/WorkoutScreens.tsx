@@ -1,3 +1,4 @@
+import { weightUnit } from './settings';
 import { Check, Dumbbell, Flag, Play, Square, Timer } from 'lucide-react';
 import { SetEditor, type SetTarget } from './SetInputNavigation';
 import { TimerBubble } from './TimerBubble';
@@ -17,7 +18,7 @@ import {
 } from './controller';
 import { useWakeLock } from './useWakeLock';
 import { haptic } from './native';
-import { BAR_KG, platesPerSide, usesBarbell } from './plates';
+import { barWeight, platesPerSide, usesBarbell } from './plates';
 import { weightValue } from './weight';
 interface Props {
   workout: Workout;
@@ -201,13 +202,13 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
             {set && !set.done && !set.skipped && load !== null && Number(set.reps) > 0 && (
               <div className="next-load">
                 <strong>
-                  {set.weight} kg × {set.reps}
+                  {set.weight} {weightUnit()} × {set.reps}
                 </strong>
                 {plates && (
                   <span>
                     {plates.length
-                      ? `Per side: ${plates.join(' + ')} kg · ${BAR_KG} kg bar`
-                      : `Empty ${BAR_KG} kg bar`}
+                      ? `Per side: ${plates.join(' + ')} ${weightUnit()} · ${barWeight()} ${weightUnit()} bar`
+                      : `Empty ${barWeight()} ${weightUnit()} bar`}
                   </span>
                 )}
               </div>

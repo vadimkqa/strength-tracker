@@ -1,10 +1,10 @@
+import { trainingZone } from './settings';
 import { finishWorkout, saveData, type Data, type Workout } from './data';
 import {
   calculateStreak,
   syncStreaks,
   workoutStreakReason,
   STREAK_LEVELS,
-  STREAK_TIME_ZONE,
   calendarWeek,
   localDate,
 } from './streak';
@@ -54,7 +54,7 @@ export function workoutCompletion(data: Data, id: string, now = Date.now()) {
     before.history.some(
       (w) =>
         !workoutStreakReason(w, at) &&
-        localDate(w.finished!, STREAK_TIME_ZONE) === localDate(workout.finished!, STREAK_TIME_ZONE),
+        localDate(w.finished!, trainingZone()) === localDate(workout.finished!, trainingZone()),
     );
   const contributed =
     !reason && !!goal && goal.goal.target !== null && goal.completed > (oldGoal?.completed || 0);
@@ -68,7 +68,7 @@ export function workoutCompletion(data: Data, id: string, now = Date.now()) {
     ...workoutStatistics(workout),
     records: workout.finished! <= now ? sessionRecords(workout, through.history, data) : [],
     streak: {
-      week: calendarWeek(at, STREAK_TIME_ZONE),
+      week: calendarWeek(at, trainingZone()),
       completed: goal?.completed || 0,
       target: goal?.goal.target ?? null,
       current: report.current,
