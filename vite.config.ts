@@ -1,9 +1,12 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
-export default defineConfig({
-  base: '/strength-tracker/',
+// `--mode native` builds the web part of the iOS and Android apps: relative paths, no service worker.
+export default defineConfig(({ mode }) => ({
+  base: mode === 'native' ? './' : '/strength-tracker/',
+  build: { outDir: mode === 'native' ? 'dist-native' : 'dist' },
   plugins: [
     VitePWA({
+      disable: mode === 'native',
       registerType: 'prompt',
       injectRegister: null,
       filename: 'sw.js',
@@ -46,4 +49,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

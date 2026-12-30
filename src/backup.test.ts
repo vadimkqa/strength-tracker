@@ -289,3 +289,15 @@ it('rolls back every state and archive write when restoration fails before commi
   expect(after.database).toEqual(before.database);
   expect(await loadData({ getItem: () => null }, name)).toEqual(migratePrograms(current));
 });
+it('uses only the native share sheet inside the iOS and Android apps', async () => {
+  const native = vi.fn(async () => 'cancelled' as const),
+    share = vi.fn(async () => {}),
+    download = vi.fn();
+  const file = new File(['{}'], BACKUP_FILENAME);
+  expect(await saveBackupFile(file, { native, canShare: () => true, share, download })).toBe(
+    'cancelled',
+  );
+  expect(native).toHaveBeenCalledWith(file);
+  expect(share).not.toHaveBeenCalled();
+  expect(download).not.toHaveBeenCalled();
+});

@@ -65,11 +65,18 @@ import {
 } from './carousel-selection';
 import { useKeyboardViewport } from './useKeyboardViewport';
 import { WorkoutScreens } from './WorkoutScreens';
-import { ensureController, reconcile, finalizeLogging, pendingLogs } from './controller';
+import {
+  ensureController,
+  reconcile,
+  finalizeLogging,
+  pendingLogs,
+  restTarget,
+} from './controller';
 import { saveImportedPlan } from './plan-storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTransition } from './motion';
 import { useBatches } from './batches';
+import { appReady, isNative, onBackButton, setRestAlert } from './native';
 import { WeeklyProgress } from './WeeklyProgress';
 import { TrainingMonth } from './TrainingMonth';
 import { searchHistory } from './history-search';
@@ -192,7 +199,7 @@ function App() {
     const refreshCalendar = () => setNow(Date.now());
     document.addEventListener('visibilitychange', refreshCalendar);
     window.addEventListener('pageshow', refreshCalendar);
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    if ('serviceWorker' in navigator && import.meta.env.PROD && !isNative) {
       navigator.serviceWorker
         .register(`${import.meta.env.BASE_URL}sw.js`)
         .catch((e) => setError('Offline support could not start: ' + e.message));
@@ -215,6 +222,27 @@ function App() {
       change((d) => d);
   }, [now, pending]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  const loaded = !!data || !!fatal;
+  useEffect(() => {
+    if (loaded) appReady();
+  }, [loaded]);
+  // The alert belongs to the workout, not to a screen: it must survive switching tabs.
+  const resting = data?.active ? restTarget(data.active) : null,
+    restEnds = resting ? data!.active!.controller!.phaseStarted + resting * 1000 : null,
+    restNext = data?.active?.exercises.find(
+      (e) => e.id === data.active!.controller?.selected?.exerciseId,
+    )?.name;
+  useEffect(() => {
+    if (loaded) setRestAlert(restEnds ? { at: restEnds, next: restNext } : null);
+  }, [loaded, restEnds, restNext]);
+  const goBack = useRef<() => boolean>(() => false);
+  goBack.current = () => {
+    if (!summaryId && tab === 'Train') return false;
+    setSummaryId(null);
+    setTab('Train');
+    return true;
+  };
+  useEffect(() => onBackButton(() => goBack.current()), []);
   // Years of sessions would stall the switch to Progress, so they mount as they are reached.
   const matches = data && tab === 'Progress' ? searchHistory(data, query) : [];
   const history = useBatches(matches.length, tab === 'Progress' && !summaryId);
