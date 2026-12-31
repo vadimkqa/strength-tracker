@@ -1,6 +1,7 @@
+import { trainingZone } from './settings';
 import type { Data, Workout } from './data';
 import { validLog } from './controller';
-import { historyProgram, STREAK_TIME_ZONE } from './streak';
+import { historyProgram } from './streak';
 import { localDate, monday } from './calendar';
 /** A saved performed session need not reproduce every planned exercise/set. */
 export function calendarCompletionReason(w: Workout, now = Date.now()): string | null {
@@ -58,6 +59,6 @@ export function completedOccurrence(
     if (w.scheduledFor) return w.scheduledFor === occurrence.date;
     // Legacy records lack scheduledFor. The exact template + local start week identifies
     // the occurrence, including a session that finishes after midnight. No records are changed.
-    return monday(localDate(w.started, STREAK_TIME_ZONE)) === monday(occurrence.date);
+    return monday(localDate(w.started, trainingZone())) === monday(occurrence.date);
   });
 }

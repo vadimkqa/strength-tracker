@@ -1,16 +1,11 @@
+import { trainingZone } from './settings';
 import { Snowflake } from 'lucide-react';
 import { StreakFreezePanel, restRangeLabel } from './StreakFreezePanel';
 import { freezeStatus } from './streak-freeze';
 import { useState, useEffect } from 'react';
 import type { Data } from './data';
 import { currentProgram, programWeeks } from './programs';
-import {
-  STREAK_LEVELS,
-  calculateStreak,
-  levelFor,
-  configureStreak,
-  STREAK_TIME_ZONE,
-} from './streak';
+import { STREAK_LEVELS, calculateStreak, levelFor, configureStreak } from './streak';
 import { localDate, WEEKDAYS } from './calendar';
 import { scheduleMetadata } from './program-schedule';
 import { TrainingWeekCalendar } from './TrainingWeekCalendar';
@@ -56,7 +51,7 @@ export function StreakDashboard({ data, now, busy, change }: Props) {
     setCustomDays(s.trainingDays?.[active?.id || ''] !== undefined);
     setDays(s.trainingDays?.[active?.id || ''] || goal?.goal.weekdays || []);
   }, [cycle, active?.id]);
-  const today = localDate(now, STREAK_TIME_ZONE);
+  const today = localDate(now, trainingZone());
   const rest = s.freezes?.find((p) => !p.cancelled && freezeStatus(p, today) === 'Active');
   const level = levelFor(report.current),
     next = STREAK_LEVELS.find((l) => l.weeks > report.longest),
@@ -166,7 +161,7 @@ export function StreakDashboard({ data, now, busy, change }: Props) {
           requirements stay saved. This week's latest target applies to all completed dates.
         </p>
         <p className="muted">
-          Monday–Sunday · <b>{STREAK_TIME_ZONE}</b>. Summer/winter time is handled automatically.
+          Monday–Sunday · <b>{trainingZone()}</b>. Summer/winter time is handled automatically.
         </p>
         <label className="checkbox-label">
           <input
@@ -390,11 +385,11 @@ export function StreakDashboard({ data, now, busy, change }: Props) {
           are not checked. Multiple workouts on one date earn one training-day credit.
         </p>
         <p className="muted">
-          Completion date determines the Monday–Sunday week in Europe/Vienna. Meet the weekly target
-          using any distinct dates, including rest days or make-ups. Rest days alone add no credit.
-          A rest period can protect a missed week when it covers the full week or accounts for the
-          remaining target and every unfinished scheduled training day. Frozen weeks preserve the
-          streak and add no qualifying weeks.
+          Completion date determines the Monday–Sunday week in {trainingZone()}. Meet the weekly
+          target using any distinct dates, including rest days or make-ups. Rest days alone add no
+          credit. A rest period can protect a missed week when it covers the full week or accounts
+          for the remaining target and every unfinished scheduled training day. Frozen weeks
+          preserve the streak and add no qualifying weeks.
         </p>
         <p className="muted">
           Existing history is recalculated under these rules without changing records.{' '}

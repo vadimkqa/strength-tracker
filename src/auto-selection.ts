@@ -1,3 +1,4 @@
+import { trainingZone } from './settings';
 import { workoutDifficulty } from './carousel-selection';
 import type { Data, Workout } from './data';
 import { currentProgram, programView, rememberProgram } from './programs';
@@ -10,7 +11,7 @@ import {
   assertCalendar,
   type CalendarConfig,
 } from './calendar';
-import { STREAK_TIME_ZONE, type StreakFreeze } from './streak-freeze';
+import { type StreakFreeze } from './streak-freeze';
 import { completedOccurrence, calendarCompletionReason } from './calendar-completion';
 import { carouselWorkouts } from './workouts';
 export interface WorkoutSuggestion {
@@ -23,7 +24,7 @@ export interface WorkoutSuggestion {
   kind: "TODAY'S WORKOUT" | 'CATCH-UP WORKOUT' | 'NEXT WORKOUT';
 }
 function restContext(data: Data, now: number) {
-  const today = localDate(now, STREAK_TIME_ZONE);
+  const today = localDate(now, trainingZone());
   const periods = (data.streak?.freezes || []).filter((p) => !p.cancelled);
   const active = periods.some((p) => p.start <= today && today <= p.end);
   const latest = periods.filter((p) => p.end < today).sort((a, b) => b.end.localeCompare(a.end))[0];
@@ -59,8 +60,7 @@ export function restRotationMessage(data: Data, now: number) {
   const end = rest.restart.end;
   const completedSinceRest = data.history.some(
     (workout) =>
-      !calendarCompletionReason(workout, now) &&
-      localDate(workout.finished!, STREAK_TIME_ZONE) > end,
+      !calendarCompletionReason(workout, now) && localDate(workout.finished!, trainingZone()) > end,
   );
   return completedSinceRest ? null : 'Rest complete · Starting Week 1';
 }
@@ -137,7 +137,7 @@ export function suggestWorkout(
 ): WorkoutSuggestion | null {
   if (restContext(data, now).active || calendarStatus(data, now)) return null;
   const p = currentProgram(data)!,
-    today = localDate(now, STREAK_TIME_ZONE),
+    today = localDate(now, trainingZone()),
     occurrences = scheduledOccurrences(data, now);
   const eligible = afterRestHistory(data, now, history);
   const isComplete = (s: WorkoutSuggestion) => !!completedOccurrence(data, p.id, s, now, eligible);
@@ -164,7 +164,7 @@ function afterRestHistory(data: Data, now: number, history: Workout[]) {
   const ended = restContext(data, now).restart;
   return ended
     ? history.filter(
-        (w) => Number.isFinite(w.started) && localDate(w.started, STREAK_TIME_ZONE) > ended.end,
+        (w) => Number.isFinite(w.started) && localDate(w.started, trainingZone()) > ended.end,
       )
     : history;
 }
@@ -182,7 +182,7 @@ export function carouselCompletions(
   if (!p || restContext(data, now).active) return {};
   const eligible = afterRestHistory(data, now, history);
   const week = data.rotationWeek || 1,
-    todayMonday = monday(localDate(now, STREAK_TIME_ZONE)),
+    todayMonday = monday(localDate(now, trainingZone())),
     occurrences = scheduledOccurrences(data, now).filter((s) => s.week === week),
     suggestion = suggestWorkout(data, now, history);
   const viewMonday = occurrences.some((s) => monday(s.date) === todayMonday)
@@ -272,7 +272,7 @@ export function applyAutomaticSelection(
   );
 }
 export function automaticSelectionKey(data: Data, now: number) {
-  const zone = STREAK_TIME_ZONE;
+  const zone = trainingZone();
   return JSON.stringify([
     localDate(now, zone),
     zone,

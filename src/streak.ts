@@ -1,17 +1,17 @@
+import { applySettings, trainingZone } from './settings';
 import {
   assertFreezes,
   freezeWeekCoverage,
   restWeeks,
   type RestRange,
   mergeFreezes,
-  STREAK_TIME_ZONE,
   type StreakFreeze,
 } from './streak-freeze';
 export { STREAK_TIME_ZONE } from './streak-freeze';
 import { localDate, calendarWeek, addDays, validTimeZone } from './calendar';
 export { localDate, calendarWeek, addDays, validTimeZone } from './calendar';
 import { scheduleMetadata } from './program-schedule';
-import type { Data, Workout } from './data';
+import { importedWorkout, type Data, type Workout } from './data';
 import { currentProgram, migratePrograms, programView, type SavedProgram } from './programs';
 import { weekdayNumber, WEEKDAYS } from './calendar';
 export const STREAK_LEVELS = [
@@ -158,6 +158,8 @@ export interface StreakState {
 const distance = (a: string, b: string) =>
   (Date.parse(b + 'T12:00Z') - Date.parse(a + 'T12:00Z')) / 604800000;
 export function workoutStreakReason(w: Workout, now = Date.now()): string | null {
+  if (w.streakExcluded === true && importedWorkout(w))
+    return 'Not counted, imported from another app';
   if (
     w.streakExcluded === true ||
     w.isTest === true ||
@@ -304,7 +306,7 @@ function weekCalendar(
   completed: string[],
   now: number,
 ): TrainingDay[] {
-  const today = localDate(now, STREAK_TIME_ZONE);
+  const today = localDate(now, trainingZone());
   return WEEKDAYS.map((weekday, index) => {
     const date = addDays(week, index),
       scheduled = weekdays === null ? null : weekdays.includes(index),
@@ -394,7 +396,7 @@ export function calculateStreak(data: Data, now = Date.now()): StreakReport {
     return { current: 0, longest: 0, weeks: [], currentWeek: undefined, earned: {}, ignored: 0 };
   const entries = data.programs || migratePrograms(data).programs!;
   const idsSeen = new Set<string>();
-  const current = calendarWeek(now, STREAK_TIME_ZONE);
+  const current = calendarWeek(now, trainingZone());
   const valid = data.history.filter((w) => {
     if (workoutStreakReason(w, now) || idsSeen.has(w.id)) return false;
     idsSeen.add(w.id);
@@ -402,15 +404,15 @@ export function calculateStreak(data: Data, now = Date.now()): StreakReport {
   });
   const byWeek = new Map<string, Set<string>>();
   for (const w of valid) {
-    const date = localDate(w.finished!, STREAK_TIME_ZONE),
-      key = calendarWeek(w.finished!, STREAK_TIME_ZONE);
+    const date = localDate(w.finished!, trainingZone()),
+      key = calendarWeek(w.finished!, trainingZone());
     if (!byWeek.has(key)) byWeek.set(key, new Set());
     byWeek.get(key)!.add(date);
   }
   const records = [...s.weeks];
   const existing = new Set(records.map((w) => w.week));
   const restByWeek = new Map<string, StreakFreeze[]>();
-  const today = localDate(now, STREAK_TIME_ZONE);
+  const today = localDate(now, trainingZone());
   function includeWeek(week: string, policy?: StreakPolicy) {
     if (existing.has(week)) return;
     records.push({ week, goals: policy ? [goalFor(policy, week)] : [] });
@@ -486,6 +488,7 @@ export function syncStreaks(
   zoneHint = 'UTC',
   forceCycle?: number,
 ): Data {
+  applySettings(data);
   const base = data.programs ? data : migratePrograms(data),
     entries = base.programs!;
   const existing = !!data.streak;
@@ -499,10 +502,10 @@ export function syncStreaks(
         weeks: [],
         awards: [],
       };
-  s.timeZone = STREAK_TIME_ZONE;
+  s.timeZone = trainingZone();
   s.rulesVersion = 2;
   s.trainingDays ||= {};
-  const week = calendarWeek(now, STREAK_TIME_ZONE);
+  const week = calendarWeek(now, trainingZone());
   if (!existing) {
     // Ownership recovers historical target definitions only; date credit never requires program/template ownership.
     const history = data.history
@@ -554,7 +557,7 @@ export function syncStreaks(
   }
   const dates = data.history
     .filter((w) => !workoutStreakReason(w, now))
-    .map((w) => calendarWeek(w.finished!, STREAK_TIME_ZONE));
+    .map((w) => calendarWeek(w.finished!, trainingZone()));
   const earliest = [
     ...dates,
     ...s.policies.map((p) => p.fromWeek),
@@ -611,7 +614,7 @@ export function configureStreak(
 ): Data {
   let next = syncStreaks(data, now);
   if (options.timeZone !== undefined) {
-    if (options.timeZone !== STREAK_TIME_ZONE) throw Error('Strength Streak uses Europe/Vienna.');
+    if (options.timeZone !== trainingZone()) throw Error(`Strength Streak uses ${trainingZone()}.`);
   }
   if (options.target !== undefined) {
     if (
@@ -764,7 +767,7 @@ export function mergeStreaks(a?: StreakState, b?: StreakState): StreakState | un
   if (!a) return b ? structuredClone(b) : undefined;
   if (!b) return structuredClone(a);
   const next = structuredClone(a);
-  next.timeZone = STREAK_TIME_ZONE;
+  next.timeZone = trainingZone();
   next.rulesVersion = 2;
   next.trainingDays = { ...a.trainingDays, ...b.trainingDays };
   next.targets = { ...a.targets, ...b.targets };

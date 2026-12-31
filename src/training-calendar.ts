@@ -1,14 +1,14 @@
+import { trainingZone } from './settings';
 import type { Workout } from './data';
 import { addDays, localDate, monday } from './calendar';
 import { completedWorkout } from './records';
-import { STREAK_TIME_ZONE } from './streak';
 
-/** Sessions per Vienna date, so the calendar agrees with history and streaks. */
+/** Sessions per training date, so the calendar agrees with history and streaks. */
 export function trainedDays(history: Workout[], now = Date.now()) {
   const days = new Map<string, Workout[]>();
   for (const w of history) {
     if (!completedWorkout(w) || w.isTest || w.finished! > now) continue;
-    const date = localDate(w.finished!, STREAK_TIME_ZONE);
+    const date = localDate(w.finished!, trainingZone());
     days.set(date, [...(days.get(date) || []), w]);
   }
   return days;

@@ -252,7 +252,7 @@ export function WorkoutCarousel({
                 <span className="stack-intensity">
                   {intensity
                     ? /^(hard|heavy)$/i.test(intensity)
-                      ? 'HEAVY'
+                      ? 'HARD'
                       : intensity.toUpperCase()
                     : 'UNSPECIFIED'}
                 </span>

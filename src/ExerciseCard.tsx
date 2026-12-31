@@ -1,9 +1,11 @@
+import { findExercise } from './exercise-library';
+import { trainingZone, weightUnit } from './settings';
 import { Check, ChevronDown, Minus, Pencil, Play, Plus, SkipForward } from 'lucide-react';
 import { EquipmentControls } from './EquipmentControls';
 import { ExerciseDialog } from './ExerciseDialog';
 import { exerciseInsights, newRecords } from './exercise-insights';
 import { equipmentName, performanceKey, recordIdentity, initialVariant } from './equipment';
-import { ExerciseProgression, WorkoutContext } from './Progression';
+import { ExerciseProgression, WorkoutContext } from './ProgressionViews';
 import { normalizedWeight, weightDraft, weightValue } from './weight';
 import { advanceSetInput, SetEditor, SetInputNavigation } from './SetInputNavigation';
 import { removeLiveSet } from './live-sets';
@@ -45,6 +47,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
   const bodyId = `exercise-body-${e.id}`;
   const history = context?.data.history,
     insightKey = performanceKey(e);
+  const guide = findExercise(e.name);
   const insights = useMemo(
     // Only an open card shows them.
     () => (open && history ? exerciseInsights(history, insightKey) : null),
@@ -210,7 +213,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
           >
             <span>SET</span>
             <span>REPS</span>
-            <span>WEIGHT (KG)</span>
+            <span>WEIGHT ({weightUnit().toUpperCase()})</span>
             <span>ACTION</span>
           </div>
           {e.sets.map((s, index) => {
@@ -316,7 +319,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                 <div className="set-details">
                   {s.weight !== '' && weightValue(s.weight) === null && (
                     <small className="weight-entry-error" role="status">
-                      Use 0 or positive kg with up to 3 decimal places.
+                      Use 0 or positive {weightUnit()} with up to 3 decimal places.
                     </small>
                   )}
                   {context &&
@@ -327,7 +330,7 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
                   {performanceKey(e, s) === performanceKey(e) && (
                     <span className="previous-set">
                       {previous
-                        ? `Last: ${previous.weight} kg × ${previous.reps}`
+                        ? `Last: ${previous.weight} ${weightUnit()} × ${previous.reps}`
                         : 'No previous performance'}
                     </span>
                   )}
@@ -362,14 +365,14 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
           {insights?.best && (
             <details className="exercise-insights">
               <summary>
-                Best {insights.best.weight} kg × {insights.best.reps}
+                Best {insights.best.weight} {weightUnit()} × {insights.best.reps}
               </summary>
               <ul aria-label={`Recent sessions of ${e.name}`}>
                 {insights.recent.map((session, i) => (
                   <li key={i}>
                     <time>
                       {new Date(session.at).toLocaleDateString(undefined, {
-                        timeZone: 'Europe/Vienna',
+                        timeZone: trainingZone(),
                         day: 'numeric',
                         month: 'short',
                       })}
@@ -381,6 +384,22 @@ export function ExerciseCard({ workout: w, exercise: e, change, sort }: Props) {
             </details>
           )}
           <div className="exercise-card-footer">
+            {guide && (
+              <details className="exercise-guide">
+                <summary>How to do it</summary>
+                <p>
+                  Trains {guide.main.join(' and ').toLowerCase()}
+                  {guide.assist.length > 0 &&
+                    `, with help from ${guide.assist.join(' and ').toLowerCase()}`}
+                  .
+                </p>
+                <ol>
+                  {guide.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </details>
+            )}
             {e.notes && (
               <details className="prescription-notes">
                 <summary>Plan notes</summary>

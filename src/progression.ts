@@ -1,3 +1,4 @@
+import { weightUnit } from './settings';
 import { performanceKey, ORIGINAL } from './equipment';
 import type { Exercise, SetEntry, Workout } from './data';
 import type { ProgressionPreferences } from './progression-preferences';
@@ -178,8 +179,9 @@ export function defaultIncrement(e: Exercise): string | null {
       e.name,
     )
   )
-    return '2.5';
-  if (/\b(?:bench press|barbell|dumbbell|db curl|db press)\b/i.test(e.name)) return '1';
+    return weightUnit() === 'lb' ? '5' : '2.5';
+  if (/\b(?:bench press|barbell|dumbbell|db curl|db press)\b/i.test(e.name))
+    return weightUnit() === 'lb' ? '2.5' : '1';
   return null;
 }
 export function preferredIncrement(e: Exercise, prefs?: ProgressionPreferences) {
@@ -256,7 +258,8 @@ export function progressionSuggestion(
       targets.filter(
         (_, i) =>
           Number(last[i].reps) >= ranges[i]!.min &&
-          norm(e.sets[i].prescription!.targetWeight!.unit) === 'kg' &&
+          norm(e.sets[i].prescription!.targetWeight!.unit).replace(/^(lbs|pounds?)$/, 'lb') ===
+            weightUnit() &&
           samesLoad(last[i], e.sets[i].prescription!.targetWeight!.value),
       ),
     );
@@ -347,7 +350,7 @@ export function progressionSuggestion(
       );
     return result(
       'weight',
-      `Top reps repeated in two comparable sessions. Consider +${increment} kg only if the equipment supports it and effort stays controlled.`,
+      `Top reps repeated in two comparable sessions. Consider +${increment} ${weightUnit()} only if the equipment supports it and effort stays controlled.`,
       targets.map((t, i) => ({
         ...t,
         weight: offsetWeight(t.weight, increment)!,

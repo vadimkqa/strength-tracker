@@ -18,10 +18,15 @@ import { preparePerformance, type PerformanceReference } from './performance';
 import type { SetPrescription } from './prescriptions';
 import type { Rotation } from './workouts';
 import { openDB } from 'idb';
+import { assertBodyWeights, mergeBodyWeights, type BodyWeight } from './body-weight';
+import { assertSettings, mergeSettings, type AppSettings } from './settings';
 import { templateKey } from './workouts';
 import { validDate } from './calendar';
 import { defaultPlan, type Plan } from './templates';
 export const LEGACY_KEY = 'strength-tracker-v1';
+/** Marks sessions brought in from another app, which never belong to a plan or a streak. */
+export const IMPORTED = 'imported:';
+export const importedWorkout = (w: Workout) => w.name.startsWith(IMPORTED);
 export interface SetEntry {
   variantId?: string;
   /** Preserve user edits when refreshing untouched previous-performance suggestions. */
@@ -79,6 +84,9 @@ export interface Workout {
   exercises: Exercise[];
 }
 export interface Data {
+  /** Absent for data created before setup existed: kilograms and Vienna calendar days. */
+  settings?: AppSettings;
+  bodyWeights?: BodyWeight[];
   equipment?: EquipmentLibrary;
   progressionPreferences?: ProgressionPreferences;
   prPreferences?: RecordPreferences;
@@ -166,6 +174,8 @@ export function parseData(input: unknown): Data {
   assertRecordPreferences(d.prPreferences);
   assertProgressionPreferences(d.progressionPreferences);
   validateEquipment(d);
+  assertSettings(d.settings);
+  assertBodyWeights(d.bodyWeights);
   if (d.streak !== undefined) assertStreak(d.streak);
   if (
     d.rotation &&
@@ -283,6 +293,7 @@ export async function saveData(data: Data, name?: string) {
   }
 }
 export function mergeBackup(current: Data, incoming: Data): Data {
+  const settings = mergeSettings(current, incoming);
   const history = [...current.history];
   const content = (x: Workout) => JSON.stringify({ ...x, id: '' });
   const append = (w: Workout) => {
@@ -360,6 +371,10 @@ export function mergeBackup(current: Data, incoming: Data): Data {
     week: incoming.week,
     restDefault: incoming.restDefault,
   };
+  const bodyWeights = mergeBodyWeights(current.bodyWeights, incoming.bodyWeights);
+  if (bodyWeights) next.bodyWeights = bodyWeights;
+  if (settings) next.settings = settings;
+  else delete next.settings;
   return next.streak ? syncStreaks(next) : next;
 }
 export async function restoreBackup(current: Data, input: unknown, name?: string) {

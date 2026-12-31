@@ -1,3 +1,4 @@
+import { trainingZone, weightUnit } from './settings';
 import { Check, ChevronDown, Pencil, TrendingUp } from 'lucide-react';
 import { SavedWorkoutEditor } from './SavedWorkoutEditor';
 import { equipmentName } from './equipment';
@@ -7,7 +8,7 @@ import { formatTime } from './data';
 import { workoutCompletion } from './workout-completion';
 import { loggedSet } from './workout-results';
 import { exerciseComplete } from './exercise-cards';
-import { levelFor, STREAK_TIME_ZONE } from './streak';
+import { levelFor } from './streak';
 import { artworkFor } from './streak-artwork';
 import { StreakIcon, SecretStreakIcon } from './StreakIcon';
 
@@ -38,7 +39,7 @@ export function WorkoutCompletion({
         ? 'Easy'
         : w.week || 'Intensity unspecified';
   const date = new Intl.DateTimeFormat(undefined, {
-    timeZone: STREAK_TIME_ZONE,
+    timeZone: trainingZone(),
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -87,7 +88,7 @@ export function WorkoutCompletion({
           <dt>Volume</dt>
           <dd data-testid="completion-volume">
             {receipt.volume.toLocaleString(undefined, { maximumFractionDigits: 3 })}
-            <small>kg</small>
+            <small>{weightUnit()}</small>
           </dd>
         </div>
       </dl>
@@ -126,7 +127,7 @@ export function WorkoutCompletion({
                       </span>
                       <b>
                         {loggedSet(e, s)
-                          ? `${s.weight} kg × ${s.reps}`
+                          ? `${s.weight} ${weightUnit()} × ${s.reps}`
                           : e.skipped || s.skipped
                             ? 'Skipped'
                             : s.needsLogging
@@ -153,11 +154,11 @@ export function WorkoutCompletion({
                 <div>
                   <b>{r.name}</b>
                   <small>
-                    Previous best: {r.previous.weight} kg × {r.previous.reps}
+                    Previous best: {r.previous.weight} {weightUnit()} × {r.previous.reps}
                   </small>
                 </div>
                 <strong>
-                  {r.weight} kg <span>× {r.reps}</span>
+                  {r.weight} {weightUnit()} <span>× {r.reps}</span>
                 </strong>
               </li>
             ))}
@@ -222,7 +223,8 @@ export function WorkoutCompletion({
         )}
       </section>
       <p className="completion-footnote">
-        Volume uses logged load × reps. Bodyweight sets logged at 0 kg add no load to volume.
+        Volume uses logged load × reps. Bodyweight sets logged at 0 {weightUnit()} add no load to
+        volume.
       </p>
       <button className="primary full completion-done" onClick={done}>
         Done

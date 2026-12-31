@@ -14,6 +14,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import type { Exercise, Workout } from './data';
 import { ExerciseCard } from './ExerciseCard';
+import { haptic } from './native';
 import { reorderExercises } from './reorder-exercises';
 // Refuse activation while typing/dismissing the keyboard; preserve native header scrolling.
 const editing = () =>
@@ -42,13 +43,6 @@ export interface ExerciseSortControls {
   move: (delta: number) => void;
 }
 const SortEdits = createContext<(exerciseId: string, targetId: string) => void>(() => {});
-function feedback() {
-  try {
-    navigator.vibrate?.(12);
-  } catch {
-    /* iPhone Safari may not provide haptics. */
-  }
-}
 export function SortableWorkout({
   workout,
   change,
@@ -69,7 +63,7 @@ export function SortableWorkout({
   function end(event: DragEndEvent) {
     if (source.current === workout.id && event.over && event.over.id !== event.active.id) {
       edit(String(event.active.id), String(event.over.id));
-      feedback();
+      haptic('light');
     }
   }
   return (
@@ -80,7 +74,7 @@ export function SortableWorkout({
       autoScroll={{ threshold: { x: 0, y: 0.22 }, acceleration: 12 }}
       onDragStart={() => {
         source.current = workout.id;
-        feedback();
+        haptic('light');
       }}
       onDragEnd={end}
       accessibility={{

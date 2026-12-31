@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Data } from './data';
+import { MUSCLES, searchLibrary, type Muscle } from './exercise-library';
 
 /** Exercise names already used in plans and history, most recent first. */
 export function knownExercises(data: Data) {
@@ -32,6 +33,8 @@ interface Props {
   /** Omit to leave rest out of the form. */
   rest?: number | null;
   names?: string[];
+  /** Offer the built-in exercises, filtered by muscle. */
+  library?: boolean;
   submit: (name: string, rest: number | null) => void;
   close: () => void;
 }
@@ -43,6 +46,7 @@ export function ExerciseDialog({
   name = '',
   rest,
   names = [],
+  library = false,
   ...props
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -54,6 +58,13 @@ export function ExerciseDialog({
     return () => node.close();
   }, []);
   const suggestions = text === name && name ? [] : suggestExercises(names, text);
+  const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const offered = new Set(suggestions.map((n) => n.toLowerCase()));
+  const guides = library
+    ? searchLibrary(text, muscle).filter(
+        (e) => !offered.has(e.name.toLowerCase()) && !taken.includes(e.name),
+      )
+    : [];
   const validRest = seconds.trim() === '' || (Number(seconds) >= 0 && Number(seconds) <= 3600);
   const duplicate = taken.some((n) => n.toLowerCase() === text.trim().toLowerCase());
   function save(value: string) {
@@ -104,6 +115,35 @@ export function ExerciseDialog({
               </button>
             ))}
           </div>
+        )}
+        {library && (
+          <>
+            <div className="muscle-filter" role="group" aria-label="Filter by muscle">
+              {MUSCLES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={muscle === m}
+                  onClick={() => setMuscle(muscle === m ? null : m)}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            <div className="library-results" role="group" aria-label="Exercise library">
+              {guides.map((e) => (
+                <button key={e.name} type="button" onClick={() => save(e.name)}>
+                  <b>{e.name}</b>
+                  <span>
+                    {e.main.join(', ')} ({e.gear.toLowerCase()})
+                  </span>
+                </button>
+              ))}
+              {!guides.length && !suggestions.length && (
+                <p className="muted">No match in the library. Tap {action} to use your own name.</p>
+              )}
+            </div>
+          </>
         )}
         {rest !== undefined && (
           <label>

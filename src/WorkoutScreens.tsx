@@ -1,3 +1,4 @@
+import { weightUnit } from './settings';
 import { Check, Dumbbell, Flag, Play, Square, Timer } from 'lucide-react';
 import { SetEditor, type SetTarget } from './SetInputNavigation';
 import { TimerBubble } from './TimerBubble';
@@ -16,7 +17,8 @@ import {
   validLog,
 } from './controller';
 import { useWakeLock } from './useWakeLock';
-import { BAR_KG, platesPerSide, usesBarbell } from './plates';
+import { haptic } from './native';
+import { barWeight, platesPerSide, usesBarbell } from './plates';
 import { weightValue } from './weight';
 interface Props {
   workout: Workout;
@@ -44,7 +46,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
   // Buzz only when the target is crossed on screen, not when reopening long after it.
   const counting = useRef(false);
   useEffect(() => {
-    if (restOver && counting.current) navigator.vibrate?.([200, 100, 200]);
+    if (restOver && counting.current) haptic('warning');
     counting.current = !!target_s && !restOver;
   }, [restOver, target_s]);
   const screen = (value: 'exercises' | 'timer') => {
@@ -200,13 +202,13 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
             {set && !set.done && !set.skipped && load !== null && Number(set.reps) > 0 && (
               <div className="next-load">
                 <strong>
-                  {set.weight} kg × {set.reps}
+                  {set.weight} {weightUnit()} × {set.reps}
                 </strong>
                 {plates && (
                   <span>
                     {plates.length
-                      ? `Per side: ${plates.join(' + ')} kg · ${BAR_KG} kg bar`
-                      : `Empty ${BAR_KG} kg bar`}
+                      ? `Per side: ${plates.join(' + ')} ${weightUnit()} · ${barWeight()} ${weightUnit()} bar`
+                      : `Empty ${barWeight()} ${weightUnit()} bar`}
                   </span>
                 )}
               </div>
@@ -252,6 +254,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
                 const time = Date.now();
                 if (isDoubleTap(time, busy.current, 650)) return;
                 busy.current = time;
+                haptic('success');
                 change((w) => logSelected(w, time));
               }}
             >
@@ -273,6 +276,7 @@ export function WorkoutScreens({ workout: w, now, change, finish, children }: Pr
                 screen('exercises');
                 return;
               }
+              haptic('medium');
               change((w) => (w.controller!.phase === 'set' ? stopSet(w, time) : startSet(w, time)));
             }}
           >

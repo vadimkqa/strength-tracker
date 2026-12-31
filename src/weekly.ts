@@ -1,7 +1,8 @@
-import type { Workout } from './data';
+import { trainingZone } from './settings';
+import { importedWorkout, type Workout } from './data';
 import { addDays, localDate, monday } from './calendar';
 import { completedWorkout, loadKind } from './records';
-import { STREAK_TIME_ZONE } from './streak';
+
 import { sumVolumes, weightVolume } from './weight';
 import { loggedSet } from './workout-results';
 
@@ -15,7 +16,7 @@ export interface TrainingWeek {
 }
 /** The last `count` calendar weeks, oldest first, including weeks without training. */
 export function weeklyTraining(history: Workout[], now = Date.now(), count = 8): TrainingWeek[] {
-  const current = monday(localDate(now, STREAK_TIME_ZONE));
+  const current = monday(localDate(now, trainingZone()));
   const weeks = Array.from({ length: count }, (_, i) => ({
     week: addDays(current, (i - count + 1) * 7),
     workouts: 0,
@@ -23,8 +24,9 @@ export function weeklyTraining(history: Workout[], now = Date.now(), count = 8):
     volumes: [] as number[],
   }));
   for (const w of history) {
-    if (!completedWorkout(w) || w.isTest || w.streakExcluded || w.finished! > now) continue;
-    const bucket = weeks.find((b) => b.week === monday(localDate(w.finished!, STREAK_TIME_ZONE)));
+    if (!completedWorkout(w) || w.isTest || w.finished! > now) continue;
+    if (w.streakExcluded && !importedWorkout(w)) continue;
+    const bucket = weeks.find((b) => b.week === monday(localDate(w.finished!, trainingZone())));
     if (!bucket) continue;
     let sets = 0;
     for (const e of w.exercises)

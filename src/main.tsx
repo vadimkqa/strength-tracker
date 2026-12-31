@@ -21,7 +21,7 @@ import {
 } from './data-protection';
 import { equipmentName, exerciseIdentity } from './equipment';
 import { preparePerformance } from './performance';
-import { ProgressionProvider, ProgressionSettings } from './Progression';
+import { ProgressionProvider, ProgressionSettings } from './ProgressionViews';
 import { RecordsDashboard } from './RecordsDashboard';
 import { WorkoutCompletion } from './WorkoutCompletion';
 import { saveWorkoutCompletion, savedWorkoutName } from './workout-completion';
@@ -65,11 +65,28 @@ import {
 } from './carousel-selection';
 import { useKeyboardViewport } from './useKeyboardViewport';
 import { WorkoutScreens } from './WorkoutScreens';
-import { ensureController, reconcile, finalizeLogging, pendingLogs } from './controller';
+import {
+  ensureController,
+  reconcile,
+  finalizeLogging,
+  pendingLogs,
+  restTarget,
+} from './controller';
 import { saveImportedPlan } from './plan-storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTransition } from './motion';
 import { useBatches } from './batches';
+import { applySettings, trainingZone, weightUnit, type Unit } from './settings';
+import { SetupScreen } from './SetupScreen';
+import { needsSetup, setUp } from './setup';
+import { ReadyMadePlans } from './PlanPicker';
+import { MuscleBalance } from './MuscleBalance';
+import { BodyWeightCard } from './BodyWeightCard';
+import { HistoryImport } from './HistoryImport';
+import { saveHistoryImport, type ImportedHistory } from './history-import';
+import { UnitSettings } from './UnitSettings';
+import { RestAlertAccess } from './RestAlertAccess';
+import { appReady, isNative, onBackButton, setRestAlert, shareFile } from './native';
 import { WeeklyProgress } from './WeeklyProgress';
 import { TrainingMonth } from './TrainingMonth';
 import { searchHistory } from './history-search';
@@ -192,7 +209,7 @@ function App() {
     const refreshCalendar = () => setNow(Date.now());
     document.addEventListener('visibilitychange', refreshCalendar);
     window.addEventListener('pageshow', refreshCalendar);
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    if ('serviceWorker' in navigator && import.meta.env.PROD && !isNative) {
       navigator.serviceWorker
         .register(`${import.meta.env.BASE_URL}sw.js`)
         .catch((e) => setError('Offline support could not start: ' + e.message));
@@ -215,6 +232,28 @@ function App() {
       change((d) => d);
   }, [now, pending]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  const loaded = !!data || !!fatal;
+  useEffect(() => {
+    if (loaded) appReady();
+  }, [loaded]);
+  // The alert belongs to the workout, not to a screen: it must survive switching tabs.
+  const resting = data?.active ? restTarget(data.active) : null,
+    restEnds = resting ? data!.active!.controller!.phaseStarted + resting * 1000 : null,
+    restNext = data?.active?.exercises.find(
+      (e) => e.id === data.active!.controller?.selected?.exerciseId,
+    )?.name;
+  useEffect(() => {
+    if (loaded) setRestAlert(restEnds ? { at: restEnds, next: restNext } : null);
+  }, [loaded, restEnds, restNext]);
+  const goBack = useRef<() => boolean>(() => false);
+  goBack.current = () => {
+    if (!summaryId && tab === 'Train') return false;
+    setSummaryId(null);
+    setTab('Train');
+    return true;
+  };
+  useEffect(() => onBackButton(() => goBack.current()), []);
+  if (data) applySettings(data);
   // Years of sessions would stall the switch to Progress, so they mount as they are reached.
   const matches = data && tab === 'Progress' ? searchHistory(data, query) : [];
   const history = useBatches(matches.length, tab === 'Progress' && !summaryId);
@@ -366,9 +405,12 @@ function App() {
   }
   function exportData() {
     if (!current.current) return;
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(current.current, null, 2)], { type: 'application/json' }),
-    );
+    const text = JSON.stringify(current.current, null, 2);
+    if (isNative) {
+      void shareFile(new File([text], BACKUP_FILENAME)).catch((e) => setError(String(e)));
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = BACKUP_FILENAME;
@@ -386,6 +428,23 @@ function App() {
       setData(next);
       acceptSaved(next, false);
       setError('');
+    } finally {
+      importing.current = false;
+      setRestoring(false);
+    }
+  }
+  async function importHistory(source: ImportedHistory, unit: Unit) {
+    if (!current.current || importing.current) throw Error('Wait for the current save to finish.');
+    importing.current = true;
+    setRestoring(true);
+    try {
+      await queue.current;
+      const result = await saveHistoryImport(current.current, source, unit);
+      current.current = result.data;
+      setData(result.data);
+      acceptSaved(result.data, false);
+      setError('');
+      return result.added;
     } finally {
       importing.current = false;
       setRestoring(false);
@@ -440,6 +499,24 @@ function App() {
         <h1>Strength Trainer</h1>
         <p>Opening your training journal…</p>
       </main>
+    );
+  if (needsSetup(data))
+    return (
+      <Page view="setup" order={0} inert={restoring}>
+        <SetupScreen
+          restore={importData}
+          start={(choice) => {
+            change((d) => setUp(d, choice), false);
+            if (!choice.plan) setTab('Settings');
+            document.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+        />
+        {error && (
+          <p role="alert" className="notice">
+            {error}
+          </p>
+        )}
+      </Page>
     );
   const active = data.active;
 
@@ -805,6 +882,8 @@ function App() {
                       <ExerciseDialog
                         title="Add exercise"
                         action="Add"
+                        library
+                        taken={active.exercises.map((e) => e.name)}
                         names={knownExercises(data).filter(
                           (n) => !active.exercises.some((e) => e.name === n),
                         )}
@@ -931,7 +1010,9 @@ function App() {
                 <span>SETS COMPLETED</span>
               </section>
             </div>
+            {data.history.length > 0 && <MuscleBalance history={data.history} now={now} />}
             {data.history.length > 0 && <TrainingMonth data={data} now={now} />}
+            <BodyWeightCard data={data} change={change} now={now} />
             <div className="section-title">
               <h2>Workout history</h2>
               <span>ALL TIME</span>
@@ -965,7 +1046,7 @@ function App() {
                 <section className="card" key={w.id + ':' + i}>
                   <p className="eyebrow">
                     {new Date(w.finished ?? w.started).toLocaleDateString(undefined, {
-                      timeZone: 'Europe/Vienna',
+                      timeZone: trainingZone(),
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',
@@ -1005,7 +1086,10 @@ function App() {
                           {e.sets
                             .filter((s) => loggedSet(e, s))
                             .map((s) =>
-                              [equipmentName(data, e, s), `${s.weight || 0} kg × ${s.reps}`]
+                              [
+                                equipmentName(data, e, s),
+                                `${s.weight || 0} ${weightUnit()} × ${s.reps}`,
+                              ]
                                 .filter(Boolean)
                                 .join(' · '),
                             )
@@ -1019,7 +1103,7 @@ function App() {
                     <p className="streak-eligibility muted">
                       {workoutStreakReason(w, now)
                         ? `Streak: ${workoutStreakReason(w, now)}`
-                        : 'Saved completed session · counts once per Europe/Vienna date, regardless of exercises or template.'}
+                        : `Saved completed session · counts once per ${trainingZone()} date, regardless of exercises or template.`}
                     </p>
                     {!query.trim() && (
                       <>
@@ -1150,8 +1234,11 @@ function App() {
                 setLastBackup(at);
               }}
             />
+            <HistoryImport data={data} busy={!!pending || restoring} onImport={importHistory} />
+            <ReadyMadePlans onApply={applyPlan} />
             <PlanImporter onApply={applyPlan} />
             <ProgramEditor data={data} change={change} />
+            <UnitSettings data={data} change={change} />
             <CalendarSettings data={data} change={change} />
             <ProgressionSettings data={data} change={change} />
             <section className="card">
@@ -1170,7 +1257,20 @@ function App() {
                     </option>
                   ))}
               </select>
+              <RestAlertAccess />
             </section>
+            <p className="footnote">
+              Weights in {weightUnit()}. Training days follow {trainingZone()} time.
+            </p>
+            <p className="footnote">
+              <a
+                href="https://vadimkqa.github.io/strength-tracker/privacy.html"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Privacy and support
+              </a>
+            </p>
             <p className="footnote">STRENGTH TRAINER 2.0 · LOCAL FIRST</p>
           </>
         )}

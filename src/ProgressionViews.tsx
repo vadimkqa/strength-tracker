@@ -1,3 +1,4 @@
+import { weightUnit } from './settings';
 import { equipmentKey, performanceKey, equipmentName } from './equipment';
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { Data, Exercise, Workout } from './data';
@@ -65,7 +66,7 @@ export function IncrementEditor({
   return (
     <div className="progression-increment">
       <label>
-        Weight increment for {name} (kg)
+        Weight increment for {name} ({weightUnit()})
         <input
           aria-label={`Weight increment for ${name}`}
           inputMode="decimal"
@@ -108,9 +109,9 @@ export function IncrementEditor({
       {error && <p role="status">{error}</p>}
       <small>
         {value
-          ? `Saved: ${value} kg.`
+          ? `Saved: ${value} ${weightUnit()}.`
           : hint
-            ? `Starting proposal: ${hint} kg.`
+            ? `Starting proposal: ${hint} ${weightUnit()}.`
             : 'No equipment increment assumed.'}{' '}
         Confirm what your equipment supports.
       </small>
@@ -231,7 +232,7 @@ export function ExerciseProgression({
           <ul>
             {previous.exercise.sets.map((s, i) => (
               <li key={i}>
-                Set {setNumber(s, i) ?? '?'}: {normalizedWeight(s.weight)} kg × {s.reps}
+                Set {setNumber(s, i) ?? '?'}: {normalizedWeight(s.weight)} {weightUnit()} × {s.reps}
               </li>
             ))}
           </ul>
@@ -245,7 +246,7 @@ export function ExerciseProgression({
         <ul aria-label={`Suggested targets for ${e.name}`}>
           {suggestion.targets.map((t) => (
             <li key={t.setId}>
-              Set {t.number}: {t.weight} kg × {t.reps} reps
+              Set {t.number}: {t.weight} {weightUnit()} × {t.reps} reps
             </li>
           ))}
         </ul>

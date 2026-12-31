@@ -1,8 +1,9 @@
+import { weightUnit } from './settings';
 import { useMemo, useState } from 'react';
 import type { Workout } from './data';
 import { weeklyTraining, type TrainingWeek } from './weekly';
 
-const kg = (value: number) => `${Math.round(value).toLocaleString()} kg`;
+const kg = (value: number) => `${Math.round(value).toLocaleString()} ${weightUnit()}`;
 const day = (date: string) =>
   new Date(date + 'T12:00Z').toLocaleDateString(undefined, {
     timeZone: 'UTC',

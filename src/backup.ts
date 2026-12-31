@@ -1,6 +1,7 @@
 import { migratePrograms, currentProgram } from './programs';
 import { openStore, parseData, mergeBackup, type Data } from './data';
 import { ensureController } from './controller';
+import { isNative, shareFile } from './native';
 export const BACKUP_FILENAME = 'strength-tracker-backup.json';
 export const BACKUP_FORMAT = 'strength-tracker-database';
 export const MAX_BACKUP_BYTES = 100_000_000;
@@ -279,6 +280,8 @@ interface SaveHandle {
   }>;
 }
 export interface SavePlatform {
+  /** Inside the iOS and Android apps, where web sharing and downloads do not work. */
+  native?: (file: File) => Promise<'shared' | 'cancelled'>;
   canShare?: (data: ShareData) => boolean;
   share?: (data: ShareData) => Promise<void>;
   showSaveFilePicker?: (options: {
@@ -288,6 +291,7 @@ export interface SavePlatform {
   download: (file: File) => void;
 }
 export const savePlatform = (): SavePlatform => ({
+  native: isNative ? shareFile : undefined,
   canShare: navigator.canShare?.bind(navigator),
   share: navigator.share?.bind(navigator),
   showSaveFilePicker: (
@@ -301,6 +305,7 @@ export async function saveBackupFile(
   platform: SavePlatform = savePlatform(),
 ): Promise<'shared' | 'saved' | 'downloaded' | 'cancelled'> {
   try {
+    if (platform.native) return await platform.native(file);
     if (platform.canShare && platform.share) {
       for (const candidate of [
         file,
